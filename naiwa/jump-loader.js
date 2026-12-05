@@ -19,18 +19,86 @@
   function update(){if(failed)return;bar.value=complete;bar.max=total;text.textContent='正在加载 '+complete+' / '+total;}
   function fail(message){if(failed)return;failed=true;text.textContent='加载失败';detail.textContent=typeof message==='string'?message:'请检查网络后重试';retry.hidden=false;}
   function finish(){if(!failed&&engineReady&&complete===total){clearTimeout(engineTimer);overlay.hidden=true;document.querySelector('#milk-menu .play').disabled=false;}}
-  window.jumpLoader={gameReady(){if(engineReady)return;engineReady=true;reportPending();window.milkDigits.ready.then(()=>{complete++;update();finish();},fail);}};
+  window.jumpLoader={gameReady(){if(engineReady)return;engineReady=true;setTimeout(checkRemaining,0);reportPending();window.milkDigits.ready.then(()=>{complete++;update();finish();},fail);}};
   retry.onclick=()=>location.reload();
   window.addEventListener('error',event=>{if(event.target instanceof HTMLScriptElement || event.error)fail();},true);
   window.addEventListener('unhandledrejection',fail);
-  async function worker(){
-    while(!failed){
-      const i=next++;if(i>=assets.length)return;
-      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
-      try{const response=await fetch(assets[i],{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);await response.arrayBuffer();pending.delete(assets[i]);complete++;update();reportPending();finish();}
-      catch(_){fail();return;}finally{clearTimeout(timeout);}
+  const pathsByURL = new Map(assets.map(path => [new URL(path, document.baseURI).href, path]));
+  function settled(path) {
+    if (!pending.delete(path)) return;
+    complete++;
+    update();
+    reportPending();
+    finish();
+  }
+  function record(entries) {
+    for (const entry of entries) {
+      const path = pathsByURL.get(entry.name);
+      // Partial/range responses and entries without a verified success status
+      // still pass through the ordinary HTTP-cache-backed verification.
+      if (path && entry.responseStatus === 200 && entry.decodedBodySize > 0) settled(path);
     }
   }
-  update();detail.textContent='资源准备完成后即可开始';
-  for(let i=0;i<8;i++)worker();
+  let observer;
+  if (window.PerformanceObserver) {
+    try {
+      observer = new PerformanceObserver(list => record(list.getEntries()));
+      observer.observe({entryTypes:['resource']});
+    } catch (_) { observer = null; }
+  }
+  function collectCompleted() {
+    if (window.performance && performance.getEntriesByType) record(performance.getEntriesByType('resource'));
+  }
+  // The verifier and the model parser share the same in-flight download.
+  const models = new Map();
+  window.loadJumpModelBytes = function(path) {
+    if (!models.has(path)) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 30000);
+      const bytes = fetch(path, {signal:controller.signal}).then(response => {
+        if (!response.ok) throw Error('HTTP ' + response.status);
+        return response.arrayBuffer();
+      }).then(buffer => {
+        settled(path);
+        return buffer;
+      }).catch(error => {
+        models.delete(path);
+        throw error;
+      }).finally(() => clearTimeout(timeout));
+      models.set(path, bytes);
+    }
+    return models.get(path);
+  };
+  async function worker(){
+    while(!failed){
+      const path=assets[next++];
+      if (!path) return;
+      if (!pending.has(path)) continue;
+      if (path.endsWith('.glb')) {
+        try { await window.loadJumpModelBytes(path); } catch (_) { fail(); return; }
+        continue;
+      }
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
+      try {
+        const response=await fetch(path,{signal:controller.signal,cache:'force-cache'});
+        if(!response.ok) throw Error('HTTP '+response.status);
+        await response.arrayBuffer();
+        settled(path);
+      } catch(_) { fail();return; }
+      finally {clearTimeout(timeout);}
+    }
+  }
+  let checking=false;
+  function checkRemaining(){
+    if(checking)return;
+    checking=true;
+    collectCompleted();
+    Promise.all(Array.from({length:6},worker)).finally(()=>observer && observer.disconnect());
+  }
+  update();
+  detail.textContent='资源准备完成后即可开始';
+  collectCompleted();
+  // Give the game's own requests priority. The timer also covers engines
+  // that must finish fetching assets before they can announce readiness.
+  setTimeout(checkRemaining,3500);
 })();

@@ -1,7 +1,7 @@
 (function(){
  const cache=new Map();
  window.loadMilkFigure=function(T,name){
-  if(!cache.has(name))cache.set(name,fetch('model-preview/'+name+'.glb').then(r=>r.arrayBuffer()).then(data=>{
+  if(!cache.has(name))cache.set(name,window.loadJumpModelBytes('model-preview/'+name+'.glb').then(data=>{
    const view=new DataView(data),len=view.getUint32(12,true);
    const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(data,20,len)));
    const offset=28+len;
