@@ -16258,6 +16258,7 @@ define("game.js", function (require, module, exports) {
                             }, 2e3)
                         } else"observe" == this.mode && this.instructionCtrl.onCmdComplete()
                     }
+                    window.drawJumpGuide(this, o, d, this.chargeVelocity, this.flightTime);
                     this.renderer.render(this.scene, this.camera)
                 }
             }, {
@@ -16318,7 +16319,7 @@ define("game.js", function (require, module, exports) {
                         antialias: !0,
                         canvas: canvas,
                         preserveDrawingBuffer: !0
-                    }), window.renderer = this.renderer, this.blocksPool = [], this.blocksInUse = [], this.doubleHit = 0, B && (U.indexOf("iPhone 4") >= 0 || U.indexOf("iPhone 5") >= 0 || I.system.indexOf("iOS 9") >= 0 || I.system.indexOf("iOS 8") >= 0 || U.indexOf("iPhone 6") >= 0 && U.indexOf("iPhone 6s") < 0) ? (this.renderer.shadowMap.enabled = !1, d.GAME.canShadow = !1, this.renderer.setPixelRatio(1.5)) : void 0 !== I.benchmarkLevel && I.benchmarkLevel < 5 && -1 != I.benchmarkLevel ? (d.GAME.canShadow = !1, this.renderer.shadowMap.enabled = !1, this.renderer.setPixelRatio(window.devicePixelRatio ? B ? Math.min(window.devicePixelRatio, 2) : window.devicePixelRatio : 1)) : (this.renderer.setPixelRatio(window.devicePixelRatio ? B ? Math.min(window.devicePixelRatio, 2) : window.devicePixelRatio : 1), this.renderer.shadowMap.enabled = !0), this.renderer.setSize(O, R), this.renderer.localClippingEnabled = !0, this.ground = new c.default, this.ground.obj.position.z = -84, this.camera.add(this.ground.obj), this.waves = [];
+                    }), window.renderer = this.renderer, this.blocksPool = [], this.blocksInUse = [], this.doubleHit = 0, B && (U.indexOf("iPhone 4") >= 0 || U.indexOf("iPhone 5") >= 0 || I.system.indexOf("iOS 9") >= 0 || I.system.indexOf("iOS 8") >= 0 || U.indexOf("iPhone 6") >= 0 && U.indexOf("iPhone 6s") < 0) ? (this.renderer.shadowMap.enabled = !1, d.GAME.canShadow = !1, this.renderer.setPixelRatio(1.5)) : void 0 !== I.benchmarkLevel && I.benchmarkLevel < 5 && -1 != I.benchmarkLevel ? (d.GAME.canShadow = !1, this.renderer.shadowMap.enabled = !1, this.renderer.setPixelRatio(window.devicePixelRatio ? B ? Math.min(window.devicePixelRatio, 2) : window.devicePixelRatio : 1)) : (this.renderer.setPixelRatio(window.devicePixelRatio ? B ? Math.min(window.devicePixelRatio, 2) : window.devicePixelRatio : 1), this.renderer.shadowMap.enabled = !0), (matchMedia('(pointer: coarse)').matches && (this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)), this.renderer.shadowMap.enabled = false, d.GAME.canShadow = false)), this.renderer.setSize(O, R), this.renderer.localClippingEnabled = !0, this.ground = new c.default, this.ground.obj.position.z = -84, this.camera.add(this.ground.obj), this.waves = [];
                     for (a = 0; a < 4; ++a) {
                         var n = new l.default;
                         this.waves.push(n), n.obj.visible = !1, this.scene.add(n.obj)
@@ -16459,11 +16460,19 @@ define("game.js", function (require, module, exports) {
                     this.scene.add(this.shadowLight), this.scene.add(e)
                 }
             }, {
+                key: "chargeVelocity", value: function(seconds) {
+                    return {vz: +Math.min(seconds*d.BOTTLE.velocityZIncrement,150).toFixed(2),
+                            vy: +Math.min(d.BOTTLE.velocityY+seconds*d.BOTTLE.velocityYIncrement,180).toFixed(2)};
+                }
+            }, {
+                key: "flightTime", value: function(vy, height) {
+                    var gravity=d.GAME.gravity, delta=d.BLOCK.height/2-height;
+                    var correction=+((-vy+Math.sqrt(vy*vy-2*gravity*delta))/-gravity).toFixed(2);
+                    return +(2*vy/gravity-correction).toFixed(2);
+                }
+            }, {
                 key: "checkHit2", value: function (e, t, i, n) {
-                    var r = e.velocity.vy / d.GAME.gravity * 2;
-                    n = n || +e.obj.position.y.toFixed(2);
-                    var a = d.BLOCK.height / 2 - n;
-                    r = +(r -= +((-e.velocity.vy + Math.sqrt(Math.pow(e.velocity.vy, 2) - 2 * d.GAME.gravity * a)) / -d.GAME.gravity).toFixed(2)).toFixed(2);
+                    var r = this.flightTime(e.velocity.vy, n || +e.obj.position.y.toFixed(2));
                     var s = [], h = new o.Vector2(e.obj.position.x, e.obj.position.z), l = this.direction.setLength(e.velocity.vz * r);
                     if (h.add(l), e.destination = [+h.x.toFixed(2), +h.y.toFixed(2)], s.push(+h.x.toFixed(2), +h.y.toFixed(2)), this.animating)return 7;
                     if (i) {
@@ -16594,7 +16603,7 @@ define("game.js", function (require, module, exports) {
                             if ("game" == e.stage && !("prepare" !== e.bottle.status || e.pendingReset || e.guider && e.animating)) {
                                 e.audioManager.scale_intro.stop(), e.audioManager.scale_loop.stop(), e.currentBlock.rebound();
                                 var i = (Date.now() - e.mouseDownTime) / 1e3;
-                                e.bottle.velocity.vz = Math.min(i * d.BOTTLE.velocityZIncrement, 150), e.bottle.velocity.vz = +e.bottle.velocity.vz.toFixed(2), e.bottle.velocity.vy = Math.min(d.BOTTLE.velocityY + i * d.BOTTLE.velocityYIncrement, 180), e.bottle.velocity.vy = +e.bottle.velocity.vy.toFixed(2), e.direction = new o.Vector2(e.nextBlock.obj.position.x - e.bottle.obj.position.x, e.nextBlock.obj.position.z - e.bottle.obj.position.z), e.direction.x = +e.direction.x.toFixed(2), e.direction.y = +e.direction.y.toFixed(2);
+                                e.bottle.velocity = e.chargeVelocity(i), e.direction = new o.Vector2(e.nextBlock.obj.position.x - e.bottle.obj.position.x, e.nextBlock.obj.position.z - e.bottle.obj.position.z), e.direction.x = +e.direction.x.toFixed(2), e.direction.y = +e.direction.y.toFixed(2);
                                 var n = new o.Vector3(e.direction.x, 0, e.direction.y);
                                 if (e.bottle.jump(n.normalize()), e.hideCombo(), e.hit = e.checkHit2(e.bottle, e.currentBlock, e.nextBlock), 15 == e.currentBlock.order && e.currentBlock.hideGlow(), e.distance = d.BLOCK.minDistance + (0, L.random)() * (d.BLOCK.maxDistance - d.BLOCK.minDistance), e.distance = +e.distance.toFixed(2), e.straight = (0, L.random)() > .5 ? 1 : 0, 1 === e.hit || 7 === e.hit) {
                                     var r = e.generateNextBlock();
