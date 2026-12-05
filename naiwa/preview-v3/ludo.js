@@ -57,7 +57,7 @@
           });
         });
       }
-      if (pieces[turn-1].every(n=>n===finish)) {winner=turn; dice=0;} else advance();
+      if (pieces[turn-1].every(n=>n===finish)) {winner=turn;} else advance();
       return true;
     }
     function point(side, token) {

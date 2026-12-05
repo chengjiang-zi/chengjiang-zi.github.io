@@ -60,6 +60,22 @@ export class GomokuView {
       drawStone(ctx,this.images,52+x*44,286+y*44-18*(1-progress)**3,owner,this.roster[owner]?.stone||profile.stone,19*(1+.19*Math.sin(progress*Math.PI)-.2*(1-progress)**3));
       if(last){ctx.strokeStyle='#d65a46';ctx.lineWidth=2;ctx.beginPath();ctx.arc(52+x*44,286+y*44,7,0,Math.PI*2);ctx.stroke();}
     }
+    if(state.line.length>=5){
+      let first=state.line[0],last=first,distance=-1;
+      for(const a of state.line)for(const b of state.line){
+        const d=(a[0]-b[0])**2+(a[1]-b[1])**2;
+        if(d>distance){distance=d;first=a;last=b;}
+      }
+      const progress=profile.motion?Math.min(1,(now-this.match.placedAt)/550):1;
+      ctx.lineCap='round';
+      for(const [width,color] of [[18,'rgba(250,173,41,.17)'],[6,'rgba(247,191,74,.88)'],[2,'#ffedaa']]){
+        ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+        ctx.moveTo(52+first[0]*44,286+first[1]*44);
+        ctx.lineTo(52+(first[0]+(last[0]-first[0])*progress)*44,286+(first[1]+(last[1]-first[1])*progress)*44);
+        ctx.stroke();
+      }
+      ctx.lineCap='butt';
+    }
     this.player(ctx,own,944,state);
     rounded(ctx,20,1100,180,64,14,'#fff1d1','#d4b475');label(ctx,'返回大厅',54,1142,24);
     rounded(ctx,500,1100,200,64,14,'#f5dfaa','#c49b55');label(ctx,'大笑表情',545,1142,24);

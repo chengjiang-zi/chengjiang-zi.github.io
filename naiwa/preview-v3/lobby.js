@@ -4,8 +4,8 @@ import {SettingsView} from './settings-view.js?v=rematch4';
 import {profile} from './profile.js?v=rematch4';
 import {playMusic,unlockAudio,configureSfx} from './sound.js?v=rematch4';
 import {OnlineMatch} from './online-match.js?v=rematch4';
-import {CollectionView} from './collection-view.js?v=rematch4';
-import {GomokuView} from './gomoku-view.js?v=rematch4';
+import {CollectionView} from './collection-view.js?v=parity5';
+import {GomokuView} from './gomoku-view.js?v=parity5';
 import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=rematch4';
 
 const canvas = document.querySelector('#lobby');

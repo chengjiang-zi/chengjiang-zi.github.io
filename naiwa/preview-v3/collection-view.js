@@ -4,7 +4,7 @@ import {BattleEmotes} from './battle-emotes.js?v=rematch4';
 import {profile} from './profile.js?v=rematch4';
 import {portrait,drawStone,boardTheme} from './appearance.js?v=rematch4';
 import './rules.js?v=rematch4';
-import './ludo.js?v=rematch4';
+import './ludo.js?v=parity5';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};
@@ -38,7 +38,15 @@ export class CollectionView {
   if(this.mode==='go'&&!this.rules.winner){box(ctx,230,1100,180,62,'#e6eed7','#9bb594');label(ctx,'停一手',280,1141,24);}
   box(ctx,530,this.mode==='ludo'?1016:962,156,68,'#f5dfaa','#c49b55');
   label(ctx,'大笑表情',608,this.mode==='ludo'?1060:1006,22,'#352b1f',true);
-  if(this.bot&&!this.rules.winner)label(ctx,this.rules.turn===1?'你的回合':'电脑思考中',360,1080,21,'#766044',true);
+  const sideName=side=>this.mode==='ludo'?['红方','蓝方','黄方','绿方'][this.slot(side)]:this.mode==='xiangqi'?(side===1?'红方':'黑方'):(side===1?'黑棋':'白棋');
+  let status=this.rules.winner
+    ? (this.rules.winner===3&&this.mode!=='ludo'?'平局':sideName(this.rules.winner)+'获胜')
+    : sideName(this.rules.turn)+'回合';
+  if(this.mode==='go'&&this.rules.winner)status+=' · 黑 '+this.rules.scores[0].toFixed(1)+' / 白 '+this.rules.scores[1].toFixed(1);
+  else if(this.bot&&!this.rules.winner)status+=this.rules.turn===1?' · 你的回合':' · 电脑思考中';
+  else if(this.mode==='xiangqi'&&!this.rules.winner&&this.rules.inCheck(this.rules.turn))status+=' · 将军';
+  else if(this.mode==='ludo'&&this.rules.dice&&!this.rules.winner)status+=' · 请选择飞机';
+  label(ctx,status,360,1080,21,'#766044',true);
   if(this.rules.winner){box(ctx,245,1170,230,60,'#e6eed7','#9bb594');label(ctx,this.rematchWaiting()?'等待对手':'再来一局',295,1210,24);}
  }
  roster(ctx){
@@ -173,7 +181,7 @@ export class CollectionView {
   let result=false;
   if(this.mode==='go'&&action.type==='place'&&Number.isInteger(action.cell)){
    result=this.rules.act({cell:action.cell});if(result)this.last=action.cell;
-  }else if(this.mode==='go'&&action.type==='pass')result=this.rules.act({pass:true});
+  }else if(this.mode==='go'&&action.type==='pass'){result=this.rules.act({pass:true});if(result)this.last=null;}
   else if(this.mode==='xiangqi'&&action.type==='move'&&Number.isInteger(action.from)&&Number.isInteger(action.cell)){
    result=this.rules.act({from:action.from,cell:action.cell});
    if(result){this.last=action.cell;this.selected=null;}
