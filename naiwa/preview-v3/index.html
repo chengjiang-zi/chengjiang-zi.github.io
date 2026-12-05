@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>奶棋 · 开发预览</title>
+<style>
+@font-face{font-family:Milk;src:url(assets/milk-web.ttf);font-display:swap}
+html,body{margin:0;width:100%;height:100%;background:#fff8ed;overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#493622;font:18px system-ui;background:#fff8ed;padding:24px}#loading[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="loading" role="status"><p>奶棋正在加载…</p><p id="loading-help" hidden>加载遇到问题，请刷新页面或在系统浏览器打开。</p></div>
+<script>
+(function(){
+ var help=document.getElementById('loading-help');
+ window.addEventListener('error',function(){help.hidden=false});
+ window.addEventListener('unhandledrejection',function(){help.hidden=false});
+ setTimeout(function(){if(!document.getElementById('loading').hidden)help.hidden=false},10000);
+})();
+</script>
+<canvas id="lobby"  aria-label="奶棋大厅"></canvas>
+<script>
+window.peerReady = new Promise(function(resolve,reject) {
+ var script=document.createElement('script');script.src='peerjs.min.js';
+ script.onload=resolve;script.onerror=function(){reject(new Error('无法加载联机组件'))};
+ document.head.appendChild(script);
+});
+window.peerReady.catch(function(){});
+</script>
+<script src="matchmaking.js"></script>
+<script type="module" src="lobby.js"></script>
+</body>
+</html>
+
