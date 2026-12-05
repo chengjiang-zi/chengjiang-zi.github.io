@@ -1,9 +1,9 @@
-import {drawFrogFrame} from './frog-emote.js?v=roster1';
-import {BattleEmotes} from './battle-emotes.js?v=roster1';
-import {profile} from './profile.js?v=roster1';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=roster1';
-import './rules.js?v=roster1';
-import './ludo.js?v=roster1';
+import {drawFrogFrame} from './frog-emote.js?v=room2';
+import {BattleEmotes} from './battle-emotes.js?v=room2';
+import {profile} from './profile.js?v=room2';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=room2';
+import './rules.js?v=room2';
+import './ludo.js?v=room2';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};

@@ -1,12 +1,12 @@
-import {Wardrobe} from './wardrobe.js?v=roster1';
-import {portrait} from './appearance.js?v=roster1';
-import {SettingsView} from './settings-view.js?v=roster1';
-import {profile} from './profile.js?v=roster1';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=roster1';
-import {OnlineMatch} from './online-match.js?v=roster1';
-import {CollectionView} from './collection-view.js?v=roster1';
-import {GomokuView} from './gomoku-view.js?v=roster1';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=roster1';
+import {Wardrobe} from './wardrobe.js?v=room2';
+import {portrait} from './appearance.js?v=room2';
+import {SettingsView} from './settings-view.js?v=room2';
+import {profile} from './profile.js?v=room2';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=room2';
+import {OnlineMatch} from './online-match.js?v=room2';
+import {CollectionView} from './collection-view.js?v=room2';
+import {GomokuView} from './gomoku-view.js?v=room2';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=room2';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -136,6 +136,38 @@ function drawBattle(){
   box(285,942,407,91,'#e6eed7',14);image('family_00',292,947,76,76);image('family_03',336,949,76,76);text('本地 '+(mode===3?count:2)+' 人',431,998,29,'#365345');text('›',670,1000,38,'#527363');
   text('邀请好友   ›',330,1100,26,'#527363');
 }
+function beginOnline(room=null){
+  frog.stop();
+  const gameMode=icons[mode],players=mode===3?count:2;
+  match=mode===0?new GomokuView(images,false,true):new CollectionView(gameMode,players,images,true);
+  match.loadAppearance=value=>{
+    if(value.skin==='mascot')loadImage('mascot');
+    if(value.stone.startsWith('family_')&&images[value.stone])loadImage(value.stone);
+  };
+  network=new OnlineMatch(gameMode,players,match,()=>{},room);
+  match.request=action=>network.request(action);
+  match.emoteSend=(start,extended)=>network.emote(start,extended);
+  match.ownSeat=()=>network.seat;
+}
+const roomDialog=document.querySelector('#room-dialog');
+const roomCode=document.querySelector('#room-code');
+const roomError=document.querySelector('#room-error');
+document.querySelector('#cancel-room').onclick=()=>{roomDialog.hidden=true;};
+document.querySelector('#create-room').onclick=()=>{
+  const bytes=new Uint32Array(1);crypto.getRandomValues(bytes);
+  const code=String(bytes[0]%1000000).padStart(6,'0');
+  roomDialog.hidden=true;beginOnline({create:true,code});
+};
+document.querySelector('#join-room').onclick=()=>{
+  const code=roomCode.value.trim();
+  if(!/^\d{6}$/.test(code)){roomError.textContent='请输入 6 位数字房间码';return;}
+  roomDialog.hidden=true;beginOnline({create:false,code});
+};
+function openRoom(){
+  roomError.textContent='';roomCode.value='';
+  document.querySelector('#room-mode').textContent=names[mode]+' · '+(mode===3?count:2)+' 人';
+  roomDialog.hidden=false;
+}
 function point(event){const rect=canvas.getBoundingClientRect();return {x:(event.clientX-rect.left-ox)/scale,y:(event.clientY-rect.top-oy)/scale};}
 canvas.addEventListener('pointerdown',e=>{
   unlockAudio();configureSfx(audio);
@@ -181,19 +213,8 @@ canvas.addEventListener('pointerup',e=>{
     else if(page===1&&p.y>=574&&p.y<=716)mode=Math.max(0,Math.min(3,Math.floor((p.x-28)/168)));
     else if(page===1&&mode===3&&p.x>=550&&p.y>=723&&p.y<=773)count=count===4?2:count+1;
     else if(page===1&&p.x<298&&p.y>=406&&p.y<=462)location.href='../';
-    else if(page===1&&p.x>=28&&p.x<=692&&p.y>=787&&p.y<=923){
-      frog.stop();
-      const gameMode=icons[mode],players=mode===3?count:2;
-      match=mode===0?new GomokuView(images,false,true):new CollectionView(gameMode,players,images,true);
-      match.loadAppearance=value=>{
-        if(value.skin==='mascot')loadImage('mascot');
-        if(value.stone.startsWith('family_')&&images[value.stone])loadImage(value.stone);
-      };
-      network=new OnlineMatch(gameMode,players,match,()=>{});
-      match.request=action=>network.request(action);
-      match.emoteSend=(start,extended)=>network.emote(start,extended);
-      match.ownSeat=()=>network.seat;
-    }
+    else if(page===1&&p.x>=28&&p.x<=692&&p.y>=787&&p.y<=923)beginOnline();
+    else if(page===1&&p.x>=285&&p.x<=692&&p.y>=1049&&p.y<=1130)openRoom();
     else if(page===1&&mode===0&&p.x<260&&p.y>=942&&p.y<=1140){frog.stop();match=new GomokuView(images,true);}
     else if(page===1&&p.x>=285&&p.y>=942&&p.y<=1033){
       frog.stop();

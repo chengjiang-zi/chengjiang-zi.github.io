@@ -1,8 +1,8 @@
-import {profile} from './profile.js?v=roster1';
-import {skinNames,stoneNames,familyNames} from './appearance.js?v=roster1';
+import {profile} from './profile.js?v=room2';
+import {skinNames,stoneNames,familyNames} from './appearance.js?v=room2';
 /* Host validates and orders all game actions. Peers replay the same commits. */
 export class OnlineMatch {
-  constructor(mode, count, game, onChange) {
+  constructor(mode, count, game, onChange, room=null) {
     this.mode=mode;
     this.count=count;
     this.game=game;
@@ -15,7 +15,7 @@ export class OnlineMatch {
     this.started=false;
     this.waiting=false;
     this.closed=false;
-    this.message='正在寻找附近的棋手…';
+    this.message=room?(room.create?'房间码 '+room.code+' · 等待加入':'正在加入房间 '+room.code+'…'):'正在寻找附近的棋手…';
     this.timer=null;
     if(typeof RTCPeerConnection!=='function'){
       this.message='当前浏览器不支持联机，请使用系统浏览器';
@@ -24,7 +24,9 @@ export class OnlineMatch {
     window.peerReady.then(()=>{
       if(this.closed)return;
       this.timer=setInterval(()=>this.poll(),60);
-      return window.NaiqiMatch.start('web-port-'+mode,count);
+      return room
+        ? window.NaiqiMatch.startPrivate('web-port-'+mode,count,room.code,room.create)
+        : window.NaiqiMatch.start('web-port-'+mode,count);
     }).catch(()=>{if(!this.closed)this.fail('连接匹配服务失败');});
   }
   localAppearance() {
