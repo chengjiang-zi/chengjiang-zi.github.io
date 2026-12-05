@@ -17,6 +17,7 @@ export class OnlineMatch {
     this.rematchRequested=false;
     this.started=false;
     this.waiting=false;
+    this.requestTimer=null;
     this.closed=false;
     this.failed=false;
     this.latencies=new Map();
@@ -64,6 +65,7 @@ export class OnlineMatch {
     this.failed=true;
     this.started=false;
     this.waiting=false;
+    clearTimeout(this.requestTimer);
     clearInterval(this.timer);
     window.NaiqiMatch.close();
     this.onChange();
@@ -146,9 +148,11 @@ export class OnlineMatch {
         }
         this.sequence++;
         this.waiting=false;
+        clearTimeout(this.requestTimer);
         this.onChange();
       }else if(id===1&&data.type==='reject'&&this.seat!==1){
         this.waiting=false;
+        clearTimeout(this.requestTimer);
         this.message='操作未被接受，请重试';
         this.onChange();
       }
@@ -192,6 +196,12 @@ export class OnlineMatch {
     if(this.seat===1)return this.commit(1,this.sequence,action);
     this.waiting=true;
     this.send(1,{type:'request',sequence:this.sequence,action});
+    this.requestTimer=setTimeout(()=>{
+      if(this.closed||!this.waiting)return;
+      // Drain a reply that arrived while the browser was backgrounded first.
+      this.poll();
+      if(!this.closed&&this.waiting)this.fail('操作确认超时，请返回大厅重新匹配');
+    },15000);
     return true;
   }
   commit(player, sequence, action) {
@@ -215,6 +225,7 @@ export class OnlineMatch {
     if(this.closed)return;
     this.closed=true;
     clearInterval(this.timer);
+    clearTimeout(this.requestTimer);
     window.NaiqiMatch.close();
   }
 }
