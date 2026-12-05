@@ -1,10 +1,10 @@
-import {chooseBotMove} from './bot-collection.js?v=emote8';
-import {drawFrogFrame} from './frog-emote.js?v=emote8';
-import {BattleEmotes} from './battle-emotes.js?v=emote8';
-import {profile} from './profile.js?v=emote8';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=emote8';
-import './rules.js?v=emote8';
-import './ludo.js?v=emote8';
+import {chooseBotMove} from './bot-collection.js?v=audio9';
+import {drawFrogFrame} from './frog-emote.js?v=audio9';
+import {BattleEmotes} from './battle-emotes.js?v=audio9';
+import {profile} from './profile.js?v=audio9';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=audio9';
+import './rules.js?v=audio9';
+import './ludo.js?v=audio9';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};

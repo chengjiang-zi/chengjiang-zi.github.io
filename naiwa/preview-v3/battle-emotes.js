@@ -1,4 +1,4 @@
-import {configureSfx} from './sound.js?v=emote8';
+import {configureSfx} from './sound.js?v=audio9';
 
 export class BattleEmotes {
   constructor(send, now=()=>performance.now()){
@@ -6,7 +6,30 @@ export class BattleEmotes {
     this.now=now;
     this.states=new Map();
     this.requested=new Map();
+    this.voices=new Map();
+    this.disposed=false;
     this.pressed=null;
+  }
+  unlock(){
+    for(let seat=1;seat<=4;seat++){
+      let voice=this.voices.get(seat);
+      if(!voice){
+        const audio=new Audio('assets/laugh.mp3');
+        audio.preload='auto';
+        voice={audio,ready:false,priming:false};
+        this.voices.set(seat,voice);
+      }
+      if(voice.ready||voice.priming||this.states.has(seat))continue;
+      voice.priming=true;
+      voice.audio.volume=0;
+      const started=voice.audio.play();
+      if(started&&typeof started.then==='function'){
+        started.then(()=>{
+          voice.ready=true;voice.priming=false;
+          if(this.disposed||!this.states.has(seat))voice.audio.pause();
+        },()=>{voice.priming=false;});
+      }else{voice.ready=true;voice.priming=false;voice.audio.pause();}
+    }
   }
   press(seat){
     if(!seat)return;
@@ -30,14 +53,18 @@ export class BattleEmotes {
   apply(seat,start,extended=false){
     this.stop(seat);
     if(!start)return;
-    const audio=configureSfx(new Audio('assets/laugh.mp3'));
-    audio.currentTime=2.5;
+    const voice=this.voices.get(seat);
+    const audio=configureSfx(voice?voice.audio:new Audio('assets/laugh.mp3'));
+    const state={start:this.now(),extended,audio,seek:null};
+    this.states.set(seat,state);
+    const seek=()=>{state.seek=null;if(this.states.get(seat)===state)audio.currentTime=2.5;};
+    if(audio.readyState>=1)seek();
+    else {state.seek=seek;audio.addEventListener('loadedmetadata',seek,{once:true});}
     audio.play().catch(()=>{});
-    this.states.set(seat,{start:this.now(),extended,audio});
   }
   stop(seat){
     const state=this.states.get(seat);
-    if(state)state.audio.pause();
+    if(state){if(state.seek)state.audio.removeEventListener('loadedmetadata',state.seek);state.audio.pause();}
     this.states.delete(seat);
   }
   frame(seat){
@@ -56,6 +83,8 @@ export class BattleEmotes {
   }
   dispose(){
     this.cancel();
+    this.disposed=true;
     for(const seat of this.states.keys())this.stop(seat);
+    for(const voice of this.voices.values())voice.audio.pause();
   }
 }

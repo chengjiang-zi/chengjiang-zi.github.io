@@ -1,4 +1,4 @@
-import {profile} from './profile.js?v=emote8';
+import {profile} from './profile.js?v=audio9';
 const music=new Audio();
 music.loop=true;
 let current='',channel='',started=false;
@@ -29,9 +29,8 @@ export function playMusic(channel){
 function musicChannel(){return channel;}
 function setChannel(value){channel=value;}
 export function unlockAudio(){
-  if(started)return;
   started=true;
-  if(current)music.play().catch(()=>{});
+  if(current&&music.paused)music.play().catch(()=>{});
 }
 export function configureSfx(audio){
   audio.volume=Math.max(0,Math.min(1,profile.master*profile.sfx));

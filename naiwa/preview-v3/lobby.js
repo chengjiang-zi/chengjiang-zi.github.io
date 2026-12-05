@@ -1,12 +1,12 @@
-import {Wardrobe} from './wardrobe.js?v=emote8';
-import {portrait} from './appearance.js?v=emote8';
-import {SettingsView} from './settings-view.js?v=emote8';
-import {profile} from './profile.js?v=emote8';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=emote8';
-import {OnlineMatch} from './online-match.js?v=emote8';
-import {CollectionView} from './collection-view.js?v=emote8';
-import {GomokuView} from './gomoku-view.js?v=emote8';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=emote8';
+import {Wardrobe} from './wardrobe.js?v=audio9';
+import {portrait} from './appearance.js?v=audio9';
+import {SettingsView} from './settings-view.js?v=audio9';
+import {profile} from './profile.js?v=audio9';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=audio9';
+import {OnlineMatch} from './online-match.js?v=audio9';
+import {CollectionView} from './collection-view.js?v=audio9';
+import {GomokuView} from './gomoku-view.js?v=audio9';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=audio9';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -146,6 +146,7 @@ function beginOnline(room=null){
   frog.stop();
   const gameMode=icons[mode],players=mode===3?count:2;
   match=mode===0?new GomokuView(images,false,true):new CollectionView(gameMode,players,images,true);
+  match.emotes.unlock();
   match.loadAppearance=value=>{
     if(value.skin==='mascot')loadImage('mascot');
     if(value.stone.startsWith('family_')&&images[value.stone])loadImage(value.stone);
@@ -179,6 +180,7 @@ function openRoom(){
 function point(event){const rect=canvas.getBoundingClientRect();return {x:(event.clientX-rect.left-ox)/scale,y:(event.clientY-rect.top-oy)/scale};}
 canvas.addEventListener('pointerdown',e=>{
   unlockAudio();configureSfx(audio);
+  match?.emotes.unlock();
   const p=point(e);down={...p,id:e.pointerId,hero:!match&&page===1&&p.x>=316&&p.x<=640&&p.y>=149&&p.y<=473};
   canvas.setPointerCapture(e.pointerId);
   if(down.hero)frog.press();
@@ -226,10 +228,12 @@ canvas.addEventListener('pointerup',e=>{
     else if(page===1&&p.x<260&&p.y>=942&&p.y<=1140){
       frog.stop();
       match=mode===0?new GomokuView(images,true):new CollectionView(icons[mode],count,images,false,true);
+      match.emotes.unlock();
     }
     else if(page===1&&p.x>=285&&p.y>=942&&p.y<=1033){
       frog.stop();
       match=mode===0?new GomokuView(images,false):new CollectionView(icons[mode],count,images);
+      match.emotes.unlock();
     }
   }
   down=null;
