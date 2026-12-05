@@ -1,10 +1,10 @@
 const find = s => document.querySelector(s);
 const statusLine = find('#status'), canvas = find('canvas'), ctx = canvas.getContext('2d');
 const room = location.hash.slice(1);
-const host = !room;
+let host = !room;
 const moves = [];
 const grid = new Uint8Array(225);
-let peer, channel, ready = false, outcome = '', timer;
+let peer, channel, ready = false, outcome = '', timer, polling, send;
 function draw() {
   ctx.clearRect(0,0,720,720);
   ctx.strokeStyle='#97764a';
@@ -38,33 +38,79 @@ function render(){
   statusLine.textContent=outcome || ('你执'+(host?'黑':'白')+' · '+(mine?'轮到你落子':'等待对手落子'));
   draw();
 }
+
+function receive(msg){
+  if(!ready || outcome || !msg || msg.turn!==moves.length || (moves.length%2===0)===host)return;
+  if(!Number.isInteger(msg.cell) || msg.cell<0 || msg.cell>=225 || grid[msg.cell])return;
+  move(msg.cell);
+}
+function connected(){
+  clearTimeout(timer);
+  ready=true;
+  find('#invite').hidden=true;
+  find('#private').hidden=true;
+  render();
+}
 function fail(message){
-  clearTimeout(timer);ready=false;statusLine.textContent=message;
-  find('#invite').hidden=true;find('#start').hidden=false;find('#start').textContent='重新连接';
-  find('#start').onclick=()=>location.reload();
+  clearTimeout(timer);
+  clearInterval(polling);
+  ready=false;
+  statusLine.textContent=message;
+  find('#invite').hidden=true;
+  find('#private').hidden=true;
+  find('#start').hidden=false;
+  find('#start').textContent='重新匹配';
+  find('#start').onclick=()=>{
+    if(room)history.replaceState(null,'',location.href.split('#')[0]);
+    location.reload();
+  };
 }
 function attach(c){
   if(channel){c.close();return;}
   channel=c;
-  c.on('open',()=>{clearTimeout(timer);ready=true;find('#invite').hidden=true;render();});
-  c.on('data',msg=>{
-    if(!ready||outcome||!msg||msg.turn!==moves.length||(moves.length%2===0)===host||!Number.isInteger(msg.cell)||msg.cell<0||msg.cell>=225||grid[msg.cell])return;
-    move(msg.cell);
-  });
+  send=msg=>channel.send(msg);
+  c.on('open',connected);
+  c.on('data',receive);
   c.on('close',()=>fail(outcome || '对方已离开房间'));
-  c.on('error',()=>fail('连接中断，请重新连接'));
+  c.on('error',()=>fail('连接中断，请重新匹配'));
 }
-function begin(){
-  find('#start').hidden=true;statusLine.textContent='连接房间中…';
+function privateRoom(){
+  clearInterval(polling);
+  NaiqiMatch.close();
+  host=!room;
+  find('#private').hidden=true;
+  statusLine.textContent='连接房间中…';
   peer=new Peer();
   timer=setTimeout(()=>fail('连接超时，请检查网络后重试'),25000);
-  peer.on('error',()=>fail('房间不可用，请检查网络或重新邀请'));
+  peer.on('error',()=>fail('房间不可用，请重新匹配'));
   peer.on('open',id=>{
     if(!host){attach(peer.connect(room,{reliable:true}));return;}
-    clearTimeout(timer);const url=new URL(location.href);url.hash=id;
+    clearTimeout(timer);
+    const url=new URL(location.href);url.hash=id;
     find('input').value=url.href;find('#invite').hidden=false;statusLine.textContent='把邀请链接发给朋友，保持此页打开。';
   });
   peer.on('connection',c=>{if(host)attach(c);else c.close();});
+}
+function autoMatch(){
+  statusLine.textContent='正在匹配同一 Wi-Fi 的玩家…';
+  send=msg=>NaiqiMatch.send(0,0,0,JSON.stringify(msg));
+  NaiqiMatch.start('gomoku-lite',2).catch(()=>fail('无法连接匹配服务，请检查网络'));
+  polling=setInterval(()=>{
+    if(NaiqiMatch.identity() < 0){fail('匹配服务未连通，请重试');return;}
+    const events=NaiqiMatch.drain();
+    if(!events)return;
+    for(const [type, id, stream, mode, body] of JSON.parse(events)){
+      if(type==='join'){
+        host=NaiqiMatch.identity()===1;
+        connected();
+      }else if(type==='packet' && stream===0 && mode===0){
+        try{receive(JSON.parse(body));}catch{}
+      }else if(type==='left'){
+        fail(outcome || '对方已离开');
+        return;
+      }
+    }
+  },80);
 }
 find('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(find('input').value);find('#copy').textContent='链接已复制';}catch{find('input').hidden=false;find('input').select();}};
 canvas.onclick=e=>{
@@ -73,7 +119,15 @@ canvas.onclick=e=>{
   const x=Math.round(((e.clientX-rect.left)*720/rect.width-24)/48);
   const y=Math.round(((e.clientY-rect.top)*720/rect.height-24)/48);
   const cell=15*y+x;if(x<0||x>=15||y<0||y>=15||grid[cell])return;
-  channel.send({cell,turn:moves.length});move(cell);
+  send({cell,turn:moves.length});move(cell);
 };
-draw();find('#start').onclick=begin;
-if(host)statusLine.textContent='创建房间，邀请朋友一起下棋。';else begin();
+find('#private').onclick=privateRoom;
+window.addEventListener('pagehide',()=>{
+  clearInterval(polling);
+  NaiqiMatch.close();
+  if(peer)peer.destroy();
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+draw();
+if(room)privateRoom();
+else autoMatch();
