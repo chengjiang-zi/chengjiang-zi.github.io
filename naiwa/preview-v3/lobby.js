@@ -1,14 +1,14 @@
-import {Wardrobe} from './wardrobe.js?v=ui30';
-import {portrait} from './appearance.js?v=ui30';
-import {SettingsView} from './settings-view.js?v=ui30';
-import {profile,saveProfile} from './profile.js?v=ui30';
-import {opponentFor} from './opponents.js?v=ui30';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui30';
-import {OnlineMatch} from './online-match.js?v=ui30';
-import {CollectionView} from './collection-view.js?v=ui30';
-import {GomokuView} from './gomoku-view.js?v=ui30';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui30';
-import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui30';
+import {Wardrobe} from './wardrobe.js?v=ui31';
+import {portrait} from './appearance.js?v=ui31';
+import {SettingsView} from './settings-view.js?v=ui31';
+import {profile,saveProfile} from './profile.js?v=ui31';
+import {opponentFor} from './opponents.js?v=ui31';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui31';
+import {OnlineMatch} from './online-match.js?v=ui31';
+import {CollectionView} from './collection-view.js?v=ui31';
+import {GomokuView} from './gomoku-view.js?v=ui31';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui31';
+import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui31';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -37,8 +37,32 @@ const images = {};
 const assetProgress={total:0,settled:0,failed:0,highFailed:0};
 const allImages=['icon','laugh',...icons,...Array.from({length:17},(_,i)=>'family_'+String(i).padStart(2,'0')),'grain','mascot','laugh_red','laugh_blue','laugh_gold','laugh_green'];
 let pendingBasics=0, upgradeQueue=[];
+const hqBlobs=new Array(9), hqImages=new Map();
+let hqStarted=false, hqCurrent=0;
+function loadHQPage(index){
+  if(index<0||index>=9||!hqBlobs[index]||hqImages.has(index))return;
+  const image=new Image(),url=URL.createObjectURL(hqBlobs[index]);
+  hqImages.set(index,image);
+  image.onload=()=>{URL.revokeObjectURL(url);for(const key of hqImages.keys())if(key!==0&&key!==hqCurrent&&key!==hqCurrent+1)hqImages.delete(key);};
+  image.onerror=()=>{URL.revokeObjectURL(url);hqImages.delete(index);};
+  image.src=url;
+}
+async function preloadHQ(){
+  if(hqStarted)return;hqStarted=true;assetProgress.total+=9;
+  for(let i=0;i<9;i++){
+    try{const r=await fetch('assets/laugh-hd/part-'+String(i).padStart(2,'0')+'.webp');if(!r.ok)throw Error('HTTP '+r.status);hqBlobs[i]=await r.blob();if(i===0||i===hqCurrent||i===hqCurrent+1)loadHQPage(i);}
+    catch(_){assetProgress.highFailed++;}
+    assetProgress.settled++;
+  }
+}
+function drawHQFrog(ctx,frame,x,y,w,h){
+  const page=Math.floor(frame/16),cell=frame%16;hqCurrent=page;loadHQPage(page);loadHQPage(page+1);
+  const im=hqImages.get(page);if(!im||!im.complete||!im.naturalWidth)return false;
+  ctx.drawImage(im,(cell%4)*512,Math.floor(cell/4)*512,512,512,x,y,w,h);return true;
+}
 function flushUpgrades(){
   if(pendingBasics)return;
+  if(!hqStarted)setTimeout(preloadHQ,500);
   const jobs=upgradeQueue;upgradeQueue=[];
   for(const job of jobs){
     const high=new Image();
@@ -168,7 +192,8 @@ function drawBattle(){
   ctx.restore();
   const atlas=images.laugh;
   const frogFrame=frog.frame();
-  if(atlas.complete&&atlas.naturalWidth)drawFrogFrame(ctx,atlas,profile.motion?frogFrame:(frogFrame?24:0),316,149+bob,324,324);
+  const displayFrame=profile.motion?frogFrame:(frogFrame?24:0);
+  if(!drawHQFrog(ctx,displayFrame,316,149+bob,324,324)&&atlas.complete&&atlas.naturalWidth)drawFrogFrame(ctx,atlas,displayFrame,316,149+bob,324,324);
   text('来下棋吧！',36,226,48);
   text('奶蛙今天也很开心',38,266,21,C.soft);
   // 气泡提示，尾巴指向奶蛙

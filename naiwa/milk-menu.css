@@ -28,3 +28,5 @@ body:has(#milk-menu:not([hidden])) #jump-assist{visibility:hidden}
 
 #laugh-original-clip[hidden]{display:none}
 #laugh-original-clip{position:fixed;z-index:7;right:14px;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 82px);width:min(38vw,160px);height:min(50vh,240px);object-fit:cover;object-position:center bottom;background:#fff;border-radius:20px;box-shadow:0 6px 20px #40332545;pointer-events:none}
+
+#milk-menu .result-digits{display:block;width:min(100%,260px);height:auto;margin:0 auto}
