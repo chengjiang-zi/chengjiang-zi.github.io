@@ -65,8 +65,12 @@ export class CollectionView {
    }else portrait(ctx,this.images,frame?'laugh':skin,this.mode==='ludo'?x+w-76:x+8,y+6,this.mode==='ludo'?72:100,this.mode==='ludo'?72:100,frame);
    const tx=this.mode==='ludo'?x+14:x+122;
    const title=this.mode==='ludo'?['红方','蓝方','黄方','绿方'][this.slot(side)]:this.mode==='xiangqi'?(side===1?'红方':'黑方'):(side===1?'黑棋':'白棋');
-   label(ctx,title+(this.bot?(side===1?' · 你':' · 电脑'):''),tx+20,y+36,23);
-   label(ctx,active?'当前回合':'等待',tx,y+84,21,'#766044');
+   label(ctx,title+(this.bot?(side===1?' · 你':this.mode==='ludo'?'':' · 电脑'):this.online&&side===own?' · 你':''),tx+20,y+36,23);
+   if(this.bot&&this.mode==='ludo'&&side!==1)label(ctx,'电脑',tx,y+60,16,'#527363');
+   let detail=active?'当前回合':'等待';
+   if(this.mode==='go')detail='提子 '+this.rules.captures[i]+(active?' · 请落子':'');
+   else if(this.mode==='ludo')detail=this.rules.pieces[i].filter(progress=>progress===57).length+' / 4';
+   label(ctx,detail,tx,y+84,21,'#766044');
   }
  }
  board(ctx){const theme=boardTheme(profile.board);ctx.fillStyle=theme[4];ctx.fillRect(17,251,686,688);ctx.fillStyle=theme[2];ctx.fillRect(24,258,672,674);ctx.strokeStyle=theme[3];ctx.lineWidth=3;ctx.strokeRect(24,258,672,674);}
@@ -124,6 +128,8 @@ export class CollectionView {
     const family=skin.startsWith('family_')?this.images[skin]:null;
     if(family&&family.complete&&family.naturalWidth)ctx.drawImage(family,x-13,y-13,26,26);
     else {ctx.fillStyle='#fff1d7';ctx.beginPath();ctx.moveTo(x,y-12);ctx.lineTo(x+10,y+7);ctx.lineTo(x,y+4);ctx.lineTo(x-10,y+7);ctx.fill();}
+    const canAct=!this.rules.winner&&side===this.rules.turn&&(!this.online||this.ownSeat()===side)&&(!this.bot||side===1);
+    if(canAct&&this.rules.canMove(token)){ctx.strokeStyle='#b78b2d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,19,0,Math.PI*2);ctx.stroke();}
    }
   }
   circle(ctx,360,597,39,'#2c394b');label(ctx,'终点',360,605,23,'#fff8ed',true);

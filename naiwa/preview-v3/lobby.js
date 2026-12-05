@@ -4,7 +4,7 @@ import {SettingsView} from './settings-view.js?v=sfx13';
 import {profile} from './profile.js?v=sfx13';
 import {playMusic,unlockAudio,configureSfx} from './sound.js?v=sfx13';
 import {OnlineMatch} from './online-match.js?v=sfx13';
-import {CollectionView} from './collection-view.js?v=sfx13';
+import {CollectionView} from './collection-view.js?v=hints14';
 import {GomokuView} from './gomoku-view.js?v=sfx13';
 import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=sfx13';
 
