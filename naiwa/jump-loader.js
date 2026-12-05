@@ -3,10 +3,23 @@
   const overlay=document.getElementById('jump-loading'), bar=overlay.querySelector('progress'), text=overlay.querySelector('[data-status]'), detail=overlay.querySelector('[data-detail]'), retry=overlay.querySelector('[data-retry]');
   let complete=0, engineReady=false, failed=false, next=0;
   const total=assets.length+1;
-  function update(){bar.value=complete;bar.max=total;text.textContent='正在加载 '+complete+' / '+total;}
-  function fail(){if(failed)return;failed=true;text.textContent='加载失败';detail.textContent='请检查网络后重试';retry.hidden=false;}
-  function finish(){if(!failed&&engineReady&&complete===total){overlay.hidden=true;document.querySelector('#milk-menu .play').disabled=false;}}
-  window.jumpLoader={gameReady(){if(engineReady)return;engineReady=true;complete++;update();finish();}};
+  const pending = new Set(assets);
+  let engineTimer;
+  function reportPending() {
+    if (failed) return;
+    if (pending.size === 1) detail.textContent = '正在下载 ' + [...pending][0].split('/').pop();
+    if (pending.size === 0 && complete < total) {
+      detail.textContent = engineReady ? '正在准备数字图集' : '资源已下载，正在启动游戏';
+      clearTimeout(engineTimer);
+      engineTimer = setTimeout(() => {
+        if (complete < total) fail('启动时间过长，请点重试重新进入');
+      }, 30000);
+    }
+  }
+  function update(){if(failed)return;bar.value=complete;bar.max=total;text.textContent='正在加载 '+complete+' / '+total;}
+  function fail(message){if(failed)return;failed=true;text.textContent='加载失败';detail.textContent=typeof message==='string'?message:'请检查网络后重试';retry.hidden=false;}
+  function finish(){if(!failed&&engineReady&&complete===total){clearTimeout(engineTimer);overlay.hidden=true;document.querySelector('#milk-menu .play').disabled=false;}}
+  window.jumpLoader={gameReady(){if(engineReady)return;engineReady=true;reportPending();window.milkDigits.ready.then(()=>{complete++;update();finish();},fail);}};
   retry.onclick=()=>location.reload();
   window.addEventListener('error',event=>{if(event.target instanceof HTMLScriptElement || event.error)fail();},true);
   window.addEventListener('unhandledrejection',fail);
@@ -14,7 +27,7 @@
     while(!failed){
       const i=next++;if(i>=assets.length)return;
       const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
-      try{const response=await fetch(assets[i],{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);await response.arrayBuffer();complete++;update();finish();}
+      try{const response=await fetch(assets[i],{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);await response.arrayBuffer();pending.delete(assets[i]);complete++;update();reportPending();finish();}
       catch(_){fail();return;}finally{clearTimeout(timeout);}
     }
   }

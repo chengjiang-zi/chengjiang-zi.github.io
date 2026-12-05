@@ -1,6 +1,7 @@
 const validFaces=['0005','0053','0204','0590','1136','1165','1168','1318','1567','6a040e71f9b2','8b65f3ff8b38'];
 async function loadScoreImage(path){const im=new Image();im.src=path;await im.decode();return im;}
 async function buildScoreCard(score,best,face){
+ await milkDigits.ready;
  if(!validFaces.includes(face))face='1136';
  const [mascot,qr]=await Promise.all([loadScoreImage('model-preview/emotes/'+face+'.webp'),loadScoreImage('model-preview/play-qr.png')]);
  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1040;const ctx=canvas.getContext('2d');
