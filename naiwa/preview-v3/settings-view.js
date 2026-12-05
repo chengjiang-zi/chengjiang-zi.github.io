@@ -1,6 +1,6 @@
-import {profile,saveProfile,setVolume,resetAudio} from './profile.js?v=ui27';
-import {updateAudio,configureSfx} from './sound.js?v=ui27';
-import {C,rr,sticker,dot,t,chip,ticket,ghost,paperBg} from './ui.js?v=ui27';
+import {profile,saveProfile,setVolume,resetAudio} from './profile.js?v=ui28';
+import {updateAudio,configureSfx} from './sound.js?v=ui28';
+import {C,rr,sticker,dot,t,chip,ticket,ghost,paperBg} from './ui.js?v=ui28';
 function box(ctx,x,y,w,h,fill,edge='#dfd2ba',r=20){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=1;ctx.stroke();
 }

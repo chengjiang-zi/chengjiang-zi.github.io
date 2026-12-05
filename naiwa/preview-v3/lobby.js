@@ -1,14 +1,14 @@
-import {Wardrobe} from './wardrobe.js?v=ui27';
-import {portrait} from './appearance.js?v=ui27';
-import {SettingsView} from './settings-view.js?v=ui27';
-import {profile,saveProfile} from './profile.js?v=ui27';
-import {opponentFor} from './opponents.js?v=ui27';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui27';
-import {OnlineMatch} from './online-match.js?v=ui27';
-import {CollectionView} from './collection-view.js?v=ui27';
-import {GomokuView} from './gomoku-view.js?v=ui27';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui27';
-import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui27';
+import {Wardrobe} from './wardrobe.js?v=ui28';
+import {portrait} from './appearance.js?v=ui28';
+import {SettingsView} from './settings-view.js?v=ui28';
+import {profile,saveProfile} from './profile.js?v=ui28';
+import {opponentFor} from './opponents.js?v=ui28';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui28';
+import {OnlineMatch} from './online-match.js?v=ui28';
+import {CollectionView} from './collection-view.js?v=ui28';
+import {GomokuView} from './gomoku-view.js?v=ui28';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui28';
+import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui28';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -34,7 +34,7 @@ const colors = ['#f7d58a', '#a9d6c3', '#f3b4a6', '#a9cdec'];
 const navImages=[0,1,2].map(i=>{const im=new Image();im.src='assets/nav_'+i+'.svg';return im;});
 const D=(x,y,r,c,o)=>dot(ctx,x,y,r,c,o);
 const images = {};
-const assetProgress={total:0,settled:0,failed:0};
+const assetProgress={total:0,settled:0,failed:0,highFailed:0};
 const allImages=['icon','laugh',...icons,...Array.from({length:17},(_,i)=>'family_'+String(i).padStart(2,'0')),'grain','mascot','laugh_red','laugh_blue','laugh_gold','laugh_green'];
 let pendingBasics=0, upgradeQueue=[];
 function flushUpgrades(){
@@ -43,7 +43,7 @@ function flushUpgrades(){
   for(const job of jobs){
     const high=new Image();
     high.onload=()=>{images[job.name]=high;assetProgress.settled++;};
-    high.onerror=()=>{if(job.previewFailed())assetProgress.failed++;assetProgress.settled++;};
+    high.onerror=()=>{if(job.previewFailed())assetProgress.failed++;else assetProgress.highFailed++;assetProgress.settled++;};
     high.src=job.highPath;
   }
 }
@@ -95,7 +95,7 @@ function drawAssetProgress(){
   ctx.save();
   if(pending){ctx.fillStyle=C.line;ctx.fillRect(0,0,720,8);ctx.fillStyle=C.matcha;ctx.fillRect(0,0,720*progress,8);}
   ctx.font='17px Milk, sans-serif';ctx.textAlign='right';ctx.fillStyle='#527363';
-  const status=pending?'图片及高清素材加载中 '+assetProgress.settled+'/'+assetProgress.total:assetProgress.failed?'部分图片加载失败，刷新重试':'图片已加载 · 其他资源按需加载';
+  const status=pending?'图片及高清素材加载中 '+assetProgress.settled+'/'+assetProgress.total:assetProgress.failed?'部分图片加载失败，刷新重试':assetProgress.highFailed?'高清素材未加载，已保留预览':'图片已加载 · 其他资源按需加载';
   ctx.fillText(status,706,25);
   ctx.restore();
 }
