@@ -29,11 +29,17 @@ const details = ['连成五子即获胜', '围地 · 提子 · 数子计分', '�
 const icons = ['gomoku', 'go', 'xiangqi', 'ludo'];
 const colors = ['#f1d5a0', '#b2cec6', '#e7bcb0', '#c2d4e8'];
 const images = {};
-for (const name of ['icon', 'laugh', ...icons, ...Array.from({length:17},(_,i)=>'family_'+String(i).padStart(2,'0')), 'grain', 'mascot', 'laugh_red', 'laugh_blue', 'laugh_gold', 'laugh_green']) {
-  const image = new Image();
-  image.src = 'assets/' + (name === 'grain' ? 'board_grain' : name === 'mascot' ? 'club_mascot' : name) + (icons.includes(name) || name === 'icon' || name === 'grain' || name === 'mascot' ? '.png' : '.webp');
-  images[name] = image;
+const allImages=['icon','laugh',...icons,...Array.from({length:17},(_,i)=>'family_'+String(i).padStart(2,'0')),'grain','mascot','laugh_red','laugh_blue','laugh_gold','laugh_green'];
+function loadImage(name){
+  const image=images[name];
+  if(image.getAttribute('src'))return;
+  const path=name==='grain'?'board_grain':name==='mascot'?'club_mascot':name;
+  image.src='assets/'+path+(icons.includes(name)||['icon','grain','mascot'].includes(name)?'.png':'.webp');
 }
+for(const name of allImages)images[name]=new Image();
+for(const name of ['icon','laugh',...icons,'family_00','family_01','family_02','family_03','grain'])loadImage(name);
+if(profile.skin==='mascot')loadImage('mascot');
+if(profile.stone.startsWith('family_')&&images[profile.stone])loadImage(profile.stone);
 const wardrobe = new Wardrobe(images);
 let mode = 0, count = 4, page = 1, scale = 1, ox = 0, oy = 0, down = null, match = null, network = null;
 function box(x,y,w,h,color,r=16,stroke=null){
@@ -73,7 +79,10 @@ function draw(){
   image('icon',28,34,76,76);text('奶棋',122,85,42);text('金币 ∞',690,84,22,'#8c5f2f','right');
   if(page===1)drawBattle();
   else if(page===2){ctx.save();ctx.translate(0,152);settings.draw(ctx);ctx.restore();}
-  else {ctx.save();ctx.translate(0,152);wardrobe.draw(ctx);ctx.restore();}
+  else {
+    if(!images.family_04.getAttribute('src'))for(let i=4;i<17;i++)loadImage('family_'+String(i).padStart(2,'0'));
+    loadImage('mascot');ctx.save();ctx.translate(0,152);wardrobe.draw(ctx);ctx.restore();
+  }
   for(let i=0;i<3;i++){
     const x=20+i*227;box(x,1172,218,84,i===page?'#edd7a8':'#fff8ed',18);
     text(['商店','对战','设置'][i],x+109,1225,26,'#352b1f','center');
@@ -96,6 +105,7 @@ function drawBattle(){
     if(i===mode){ctx.strokeStyle='#ad7432';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x+80,635,57,0,Math.PI*2);ctx.stroke();circle(x+127,594,13,'#4f7861');text('✓',x+127,601,21,'#fffdf0','center');}
     text(names[i],x+80,714,23,'#352b1f','center');
   }
+  if(mode===3)for(const name of ['laugh_red','laugh_blue','laugh_gold','laugh_green'])loadImage(name);
   text(details[mode],28,755,21,'#766044');
   if(mode===3){box(550,723,142,50,'#fff0c9',20);text(count+' 人',621,756,24,'#352b1f','center');}
   box(28,795,664,128,'#245b4c',30);box(28,787,664,126,'#427c65',30,'#a1bf91');
