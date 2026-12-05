@@ -1,12 +1,12 @@
-import {chooseBotMove} from './bot-collection.js?v=ui29';
-import {drawFrogFrame} from './frog-emote.js?v=ui29';
-import {BattleEmotes} from './battle-emotes.js?v=ui29';
-import {profile} from './profile.js?v=ui29';
-import {playSfx,stopSfx} from './sound.js?v=ui29';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=ui29';
-import './rules.js?v=ui29';
-import './ludo.js?v=ui29';
-import {C,sticker,dot,t,chip,ticket,matchHeader,backBtn,laughBtn} from './ui.js?v=ui29';
+import {chooseBotMove} from './bot-collection.js?v=ui30';
+import {drawFrogFrame} from './frog-emote.js?v=ui30';
+import {BattleEmotes} from './battle-emotes.js?v=ui30';
+import {profile} from './profile.js?v=ui30';
+import {playSfx,stopSfx} from './sound.js?v=ui30';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=ui30';
+import './rules.js?v=ui30';
+import './ludo.js?v=ui30';
+import {C,sticker,dot,t,chip,ticket,matchHeader,backBtn,laughBtn} from './ui.js?v=ui30';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};
@@ -110,9 +110,9 @@ export class CollectionView {
   this.rules.cells.forEach((piece,i)=>{
    if(!piece)return;const flip=this.online&&this.ownSeat()===2;const x=52+(flip?8-i%9:i%9)*77,y=285+(flip?9-Math.floor(i/9):Math.floor(i/9))*67;
    circle(ctx,x+2,y+5,29,'rgba(0,0,0,.28)');circle(ctx,x,y,29,'#e8c892');
-   const marked=i===this.selected||i===this.last;
-   ctx.strokeStyle=marked?'#b78b2d':'#a97b46';ctx.lineWidth=marked?3:2;ctx.beginPath();ctx.arc(x,y,marked?32:25,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle='#a97b46';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,25,0,Math.PI*2);ctx.stroke();
    label(ctx,this.rules.label(i),x,y+11,31,piece>0?'#b53c32':'#30383f',true);
+   if(i===this.selected||i===this.last){ctx.strokeStyle='#b78b2d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,32,0,Math.PI*2);ctx.stroke();}
   });
  }
  slot(side){return this.count===2?(side-1)*2:side-1}

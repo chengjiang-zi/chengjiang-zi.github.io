@@ -1,4 +1,4 @@
-import {drawFrogFrame} from './frog-emote.js?v=ui29';
+import {drawFrogFrame} from './frog-emote.js?v=ui30';
 export const skinNames={classic:'经典棋手',laugh:'笑哈哈',jade:'青玉棋手',royal:'金冠棋手',mascot:'社团吉祥物'};
 export const stoneNames={classic:'经典',jade:'翡翠',gold:'金纹',star:'星辉',crimson:'赤纹',frost:'霜晶',violet:'紫晶',obsidian:'玄曜'};
 export const familyNames=['奶蛙','小奶蛙','奶蛋','奶鼠','奶粉','奶狗','奶豆','奶屎','豆奶','奶鸡','奶格玛','奶猫','奶鱼','大耳奶兜','奶神','奶天使','奶跳蛙'];

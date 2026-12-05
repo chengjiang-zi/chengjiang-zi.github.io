@@ -1,4 +1,4 @@
-import {drawFrogFrame} from './frog-emote.js?v=ui29';
+import {drawFrogFrame} from './frog-emote.js?v=ui30';
 // 奶棋 UI 套件：奶油纸底 + 贴纸描边 + 硬阴影。所有界面共用，保证视觉统一。
 export const C={
  ink:'#4a3423',soft:'#8a6a4a',faint:'#b89c7a',
