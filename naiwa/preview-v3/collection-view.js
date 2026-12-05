@@ -1,6 +1,6 @@
 import {chooseBotMove} from './bot-collection.js?v=cleanup19';
 import {drawFrogFrame} from './frog-emote.js?v=cleanup19';
-import {BattleEmotes} from './battle-emotes.js?v=cleanup19';
+import {BattleEmotes} from './battle-emotes.js?v=voices20';
 import {profile} from './profile.js?v=cleanup19';
 import {playSfx,stopSfx} from './sound.js?v=cleanup19';
 import {portrait,drawStone,boardTheme} from './appearance.js?v=cleanup19';
@@ -24,7 +24,7 @@ export class CollectionView {
   this.emotes=new BattleEmotes((seat,start,extended)=>{
    if(this.online&&this.emoteSend)this.emoteSend(start,extended);
    else this.emotes.apply(seat,start,extended);
-  });
+  },undefined,this.count);
  }
  draw(ctx,now){
   this.updateBot(now);

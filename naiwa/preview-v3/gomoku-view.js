@@ -1,4 +1,4 @@
-import {BattleEmotes} from './battle-emotes.js?v=cleanup19';
+import {BattleEmotes} from './battle-emotes.js?v=voices20';
 import {profile} from './profile.js?v=cleanup19';
 import {portrait,drawStone,boardTheme} from './appearance.js?v=cleanup19';
 import {GomokuMatch} from './gomoku-match.js?v=cleanup19';

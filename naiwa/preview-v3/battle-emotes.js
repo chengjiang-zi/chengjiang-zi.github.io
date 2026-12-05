@@ -1,9 +1,10 @@
 import {configureSfx} from './sound.js?v=cleanup19';
 
 export class BattleEmotes {
-  constructor(send, now=()=>performance.now()){
+  constructor(send, now=()=>performance.now(), seats=2){
     this.send=send;
     this.now=now;
+    this.seats=Math.max(2,Math.min(4,seats));
     this.states=new Map();
     this.requested=new Map();
     this.voices=new Map();
@@ -11,7 +12,7 @@ export class BattleEmotes {
     this.pressed=null;
   }
   unlock(){
-    for(let seat=1;seat<=4;seat++){
+    for(let seat=1;seat<=this.seats;seat++){
       let voice=this.voices.get(seat);
       if(!voice){
         const audio=new Audio('assets/laugh.mp3');
