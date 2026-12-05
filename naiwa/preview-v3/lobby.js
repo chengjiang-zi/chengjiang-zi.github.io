@@ -29,11 +29,15 @@ const details = ['连成五子即获胜', '围地 · 提子 · 数子计分', '�
 const icons = ['gomoku', 'go', 'xiangqi', 'ludo'];
 const colors = ['#f1d5a0', '#b2cec6', '#e7bcb0', '#c2d4e8'];
 const images = {};
+const assetProgress={total:0,settled:0,failed:0};
 const allImages=['icon','laugh',...icons,...Array.from({length:17},(_,i)=>'family_'+String(i).padStart(2,'0')),'grain','mascot','laugh_red','laugh_blue','laugh_gold','laugh_green'];
 function loadImage(name){
   const image=images[name];
   if(image.getAttribute('src'))return;
   const path=name==='grain'?'board_grain':name==='mascot'?'club_mascot':name;
+  assetProgress.total++;
+  image.addEventListener('load',()=>{assetProgress.settled++;},{once:true});
+  image.addEventListener('error',()=>{assetProgress.settled++;assetProgress.failed++;},{once:true});
   image.src='assets/'+path+(icons.includes(name)||['icon','grain','mascot'].includes(name)?'.png':'.webp');
 }
 for(const name of allImages)images[name]=new Image();
@@ -52,9 +56,21 @@ function text(value,x,y,size,color='#352b1f',align='left'){
 function image(name,x,y,w,h){const im=images[name];if(im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w,h);}
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
 function scheduleNextFrame(){
+  drawAssetProgress();
   const loading=document.querySelector('#loading');
   if(loading)loading.hidden=true;
   requestAnimationFrame(draw);
+}
+function drawAssetProgress(){
+  if(!assetProgress.total||assetProgress.settled>=assetProgress.total)return;
+  const progress=assetProgress.settled/assetProgress.total;
+  ctx.save();
+  ctx.fillStyle='#e8dcc0';ctx.fillRect(0,0,720,9);
+  ctx.fillStyle='#527363';ctx.fillRect(0,0,720*progress,9);
+  ctx.fillStyle='#fff8ed';ctx.fillRect(390,10,330,37);
+  ctx.font='19px Milk, sans-serif';ctx.textAlign='right';ctx.fillStyle='#527363';
+  ctx.fillText('图片资源加载中 '+assetProgress.settled+'/'+assetProgress.total,706,36);
+  ctx.restore();
 }
 function draw(){
   const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
