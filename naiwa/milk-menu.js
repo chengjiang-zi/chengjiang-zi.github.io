@@ -1,7 +1,7 @@
 const milkPanel = document.createElement('section');
 milkPanel.id = 'milk-menu';
 milkPanel.hidden = true;
-milkPanel.innerHTML = '<article><img src="model-preview/emotes/1136.webp" alt=""><h1></h1><strong></strong><p></p><button class="play"></button><button class="share">分享成绩</button><input aria-label="成绩链接" readonly hidden><small role="status"></small></article>';
+milkPanel.innerHTML = '<article><img src="model-preview/emotes/1136.webp" alt=""><h1></h1><strong></strong><p></p><button class="play"></button><button class="share">分享成绩</button><small role="status"></small></article>';
 document.body.append(milkPanel);
 const field = selector => milkPanel.querySelector(selector);
 const rawTarget = new URLSearchParams(location.search).get('score');
@@ -17,24 +17,61 @@ function openMilkMenu(score, best, play) {
   field('.play').onclick = () => { milkPanel.hidden = true; play(); };
   field('.share').hidden = !finished;
   field('small').textContent = '';
-  field('input').hidden = true;
   field('.share').onclick = async () => {
-    const url = new URL('index.html',location.href);
-    url.searchParams.set('score',score);
-    try {
-      if(navigator.share) {
-        await navigator.share({title:'奶娃跳一跳',text:'我跳出了 '+score+' 分，你来试试？',url:url.href});
-        return;
-      }
-    } catch(error) { if(error.name === 'AbortError') return; }
-    try {
-      await navigator.clipboard.writeText(url.href);
-      field('small').textContent = '成绩链接已复制';
-    } catch {
-      const input = field('input');
-      input.value = url.href; input.hidden = false; input.select();
-      field('small').textContent = '复制链接发给好友';
-    }
+    try { await openScoreCard(score, Math.max(best || 0,score)); }
+    catch { field('small').textContent = '图片生成失败，请再试一次'; }
   };
 }
 window.milkMenu = {start:play=>openMilkMenu(null,0,play),result:openMilkMenu};
+
+const scoreDialog = document.createElement('dialog');
+scoreDialog.id = 'score-picture';
+scoreDialog.setAttribute('aria-label','分享成绩图片');
+scoreDialog.innerHTML = '<img alt="奶娃跳一跳成绩卡"><p>也可以长按图片保存</p><div><a download>保存图片</a><button class="send" hidden>分享图片</button><button class="close">返回</button></div>';
+document.body.append(scoreDialog);
+let scoreUrl;
+scoreDialog.querySelector('.close').onclick = () => scoreDialog.close();
+scoreDialog.onclose = () => { URL.revokeObjectURL(scoreUrl); };
+async function openScoreCard(score,best) {
+  const mascot = field('article > img');
+  await mascot.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = 720;
+  canvas.height = 900;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff3d8';
+  ctx.fillRect(0,0,720,900);
+  ctx.fillStyle = '#ffcc58';
+  ctx.beginPath();
+  ctx.arc(360,245,173,0,Math.PI*2);
+  ctx.fill();
+  ctx.drawImage(mascot,177,62,366,366);
+  ctx.textAlign = 'center';
+  function line(text,y,font,color) {
+    ctx.fillStyle = color;
+    ctx.font = font+' system-ui,sans-serif';
+    ctx.fillText(text,360,y,640);
+  }
+  line('奶娃跳一跳',495,'bold 52px','#453220');
+  line(score+' 分',651,'bold 126px','#30291e');
+  line('本机最佳  '+best+' 分',725,'34px','#674e37');
+  ctx.fillStyle = '#efdcaf';
+  ctx.fillRect(64,781,592,2);
+  line('chengjiangzi.cn/naiwa/',845,'32px','#564637');
+  const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
+  if (!blob) throw Error('PNG export failed');
+  scoreUrl = URL.createObjectURL(blob);
+  const save = scoreDialog.querySelector('a');
+  save.href = scoreUrl;
+  save.download = '奶娃跳一跳-'+score+'分.png';
+  scoreDialog.querySelector('img').src = scoreUrl;
+  const send = scoreDialog.querySelector('.send');
+  const payload = {files:[new File([blob],save.download,{type:'image/png'})]};
+  send.hidden = !navigator.canShare?.(payload);
+  send.onclick = async () => {
+    try { await navigator.share(payload); }
+    catch(error) { if(error.name !== 'AbortError') scoreDialog.querySelector('p').textContent = '请保存图片后分享'; }
+  };
+  scoreDialog.querySelector('p').textContent = '也可以长按图片保存';
+  scoreDialog.showModal();
+}
