@@ -1,5 +1,5 @@
-import {configureSfx} from './sound.js?v=ui25';
-import {profile} from './profile.js?v=ui25';
+import {configureSfx} from './sound.js?v=ui26';
+import {profile} from './profile.js?v=ui26';
 
 export class BattleEmotes {
   constructor(send, now=()=>performance.now(), seats=2){

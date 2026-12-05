@@ -1,14 +1,14 @@
-import {Wardrobe} from './wardrobe.js?v=ui25';
-import {portrait} from './appearance.js?v=ui25';
-import {SettingsView} from './settings-view.js?v=ui25';
-import {profile,saveProfile} from './profile.js?v=ui25';
-import {opponentFor} from './opponents.js?v=ui25';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui25';
-import {OnlineMatch} from './online-match.js?v=ui25';
-import {CollectionView} from './collection-view.js?v=ui25';
-import {GomokuView} from './gomoku-view.js?v=ui25';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui25';
-import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui25';
+import {Wardrobe} from './wardrobe.js?v=ui26';
+import {portrait} from './appearance.js?v=ui26';
+import {SettingsView} from './settings-view.js?v=ui26';
+import {profile,saveProfile} from './profile.js?v=ui26';
+import {opponentFor} from './opponents.js?v=ui26';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui26';
+import {OnlineMatch} from './online-match.js?v=ui26';
+import {CollectionView} from './collection-view.js?v=ui26';
+import {GomokuView} from './gomoku-view.js?v=ui26';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui26';
+import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui26';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -67,13 +67,14 @@ function scheduleNextFrame(){
   requestAnimationFrame(draw);
 }
 function drawAssetProgress(){
-  if(!assetProgress.total||assetProgress.settled>=assetProgress.total)return;
+  if(!assetProgress.total)return;
+  const pending=assetProgress.settled<assetProgress.total;
   const progress=assetProgress.settled/assetProgress.total;
   ctx.save();
-  ctx.fillStyle=C.line;ctx.fillRect(0,0,720,8);
-  ctx.fillStyle=C.matcha;ctx.fillRect(0,0,720*progress,8);
-  ctx.font='19px Milk, sans-serif';ctx.textAlign='right';ctx.fillStyle='#527363';
-  ctx.fillText('资源加载中 '+assetProgress.settled+'/'+assetProgress.total,706,30);
+  if(pending){ctx.fillStyle=C.line;ctx.fillRect(0,0,720,8);ctx.fillStyle=C.matcha;ctx.fillRect(0,0,720*progress,8);}
+  ctx.font='17px Milk, sans-serif';ctx.textAlign='right';ctx.fillStyle='#527363';
+  const status=pending?'图片加载中 '+assetProgress.settled+'/'+assetProgress.total:assetProgress.failed?'部分图片加载失败，刷新重试':'图片已加载 · 其他资源按需加载';
+  ctx.fillText(status,706,25);
   ctx.restore();
 }
 function draw(){

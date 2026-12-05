@@ -1,4 +1,4 @@
-import {profile} from './profile.js?v=ui25';
+import {profile} from './profile.js?v=ui26';
 let audioContext=null;
 const gains=new WeakMap();
 const activeSfx=new Set(), watchedSfx=new WeakSet();
