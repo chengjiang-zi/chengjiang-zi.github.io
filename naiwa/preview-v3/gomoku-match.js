@@ -1,5 +1,5 @@
-import {configureSfx} from './sound.js?v=room2';
-import {createGomoku} from './gomoku.js?v=room2';
+import {configureSfx} from './sound.js?v=bots3';
+import {createGomoku} from './gomoku.js?v=bots3';
 
 const directions = [[1,0],[0,1],[1,1],[1,-1]];
 function value(cells,x,y,player) {

@@ -116,6 +116,6 @@
       container.replaceChildren(root);
     }
     return {get turn(){return turn;}, get winner(){return winner;}, get dice(){return dice;},
-      get pieces(){return pieces.map(fleet=>fleet.slice());}, act, render};
+      get pieces(){return pieces.map(fleet=>fleet.slice());}, canMove:movable, destination:nextPosition, slot, globalIndex, act, render};
   };
 })();

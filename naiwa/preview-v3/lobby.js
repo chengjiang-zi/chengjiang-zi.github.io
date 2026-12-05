@@ -1,12 +1,12 @@
-import {Wardrobe} from './wardrobe.js?v=room2';
-import {portrait} from './appearance.js?v=room2';
-import {SettingsView} from './settings-view.js?v=room2';
-import {profile} from './profile.js?v=room2';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=room2';
-import {OnlineMatch} from './online-match.js?v=room2';
-import {CollectionView} from './collection-view.js?v=room2';
-import {GomokuView} from './gomoku-view.js?v=room2';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=room2';
+import {Wardrobe} from './wardrobe.js?v=bots3';
+import {portrait} from './appearance.js?v=bots3';
+import {SettingsView} from './settings-view.js?v=bots3';
+import {profile} from './profile.js?v=bots3';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=bots3';
+import {OnlineMatch} from './online-match.js?v=bots3';
+import {CollectionView} from './collection-view.js?v=bots3';
+import {GomokuView} from './gomoku-view.js?v=bots3';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=bots3';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -215,7 +215,10 @@ canvas.addEventListener('pointerup',e=>{
     else if(page===1&&p.x<298&&p.y>=406&&p.y<=462)location.href='../';
     else if(page===1&&p.x>=28&&p.x<=692&&p.y>=787&&p.y<=923)beginOnline();
     else if(page===1&&p.x>=285&&p.x<=692&&p.y>=1049&&p.y<=1130)openRoom();
-    else if(page===1&&mode===0&&p.x<260&&p.y>=942&&p.y<=1140){frog.stop();match=new GomokuView(images,true);}
+    else if(page===1&&p.x<260&&p.y>=942&&p.y<=1140){
+      frog.stop();
+      match=mode===0?new GomokuView(images,true):new CollectionView(icons[mode],count,images,false,true);
+    }
     else if(page===1&&p.x>=285&&p.y>=942&&p.y<=1033){
       frog.stop();
       match=mode===0?new GomokuView(images,false):new CollectionView(icons[mode],count,images);

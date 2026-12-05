@@ -27,6 +27,20 @@
       return {points, border};
     }
 
+    function simulate(at, player) {
+      if (!Number.isInteger(at) || at<0 || at>=cells.length || cells[at]!==0) return null;
+      const trial=cells.slice();trial[at]=player;let removed=0;
+      for(const next of neighbors[at]){
+        if(trial[next]!==3-player)continue;
+        const group=region(trial,next);
+        if(!group.border.has(0)){for(const point of group.points)trial[point]=0;removed+=group.points.size;}
+      }
+      const group=region(trial,at), liberties=new Set();
+      for(const point of group.points)for(const next of neighbors[point])if(trial[next]===0)liberties.add(next);
+      if(!liberties.size||history.has(trial.join('')))return null;
+      return {board:trial,removed,liberties:liberties.size};
+    }
+
     function score() {
       const scores = [0, 7.5], visited = new Set();
       for (let i = 0; i < cells.length; i++) {
@@ -42,7 +56,7 @@
 
     return {
       width: size, height: size, cells, turn: 1, winner: 0,
-      passes: 0, captures: [0, 0], scores: [0, 0],
+      passes: 0, moves: 0, captures: [0, 0], scores: [0, 0], simulate,
       act(action) {
         if (this.winner || !action) return false;
         if (action.pass === true) {
@@ -52,25 +66,14 @@
           }
         } else {
           const at = action.cell;
-          if (!Number.isInteger(at) || cells[at] !== 0) return false;
-          const trial = cells.slice();
-          trial[at] = this.turn;
-          let removed = 0;
-          for (const next of neighbors[at]) {
-            if (trial[next] !== 3 - this.turn) continue;
-            const group = region(trial, next);
-            if (!group.border.has(0)) {
-              group.points.forEach(p => { trial[p] = 0; });
-              removed += group.points.size;
-            }
-          }
-          const key = trial.join('');
-          if (!region(trial, at).border.has(0) || history.has(key)) return false;
-          history.add(key);
-          trial.forEach((value, i) => { cells[i] = value; });
-          this.captures[this.turn - 1] += removed;
+          const trial=simulate(at,this.turn);
+          if(!trial)return false;
+          history.add(trial.board.join(''));
+          trial.board.forEach((value, i) => { cells[i] = value; });
+          this.captures[this.turn - 1] += trial.removed;
           this.passes = 0;
         }
+        this.moves++;
         if (!this.winner) this.turn = 3 - this.turn;
         return true;
       }
@@ -128,12 +131,22 @@
       return safe;
     }
     return {
-      width, height, cells, side, turn: 1, winner: 0, inCheck,
+      width, height, cells, side, turn: 1, winner: 0, moves: 0, lastFrom: null, inCheck, canMove,
+      analyze(from,to,player){
+        if(!canMove(from,to,player))return null;
+        const piece=cells[from],captured=cells[to];
+        cells[to]=piece;cells[from]=0;
+        const check=inCheck(3-player);
+        const threatened=cells.some((_,i)=>side(i)===3-player&&canReach(i,to,3-player));
+        cells[from]=piece;cells[to]=captured;
+        return {piece,captured,check,threatened};
+      },
       label(i) { return side(i) ? labels[side(i)][Math.abs(cells[i])-1] : ''; },
       act(action) {
         if (this.winner || !action || !canMove(action.from, action.cell, this.turn)) return false;
         const previous = this.turn, captured = cells[action.cell];
         cells[action.cell] = cells[action.from]; cells[action.from] = 0;
+        this.lastFrom=action.from;this.moves++;
         this.turn = 3 - previous;
         if (Math.abs(captured) === 1 || !cells.some((_, from) => side(from) === this.turn &&
             cells.some((_, to) => canMove(from, to, this.turn)))) this.winner = previous;

@@ -1,9 +1,10 @@
-import {drawFrogFrame} from './frog-emote.js?v=room2';
-import {BattleEmotes} from './battle-emotes.js?v=room2';
-import {profile} from './profile.js?v=room2';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=room2';
-import './rules.js?v=room2';
-import './ludo.js?v=room2';
+import {chooseBotMove} from './bot-collection.js?v=bots3';
+import {drawFrogFrame} from './frog-emote.js?v=bots3';
+import {BattleEmotes} from './battle-emotes.js?v=bots3';
+import {profile} from './profile.js?v=bots3';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=bots3';
+import './rules.js?v=bots3';
+import './ludo.js?v=bots3';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};
@@ -14,17 +15,18 @@ function label(ctx,t,x,y,size=24,color='#352b1f',center=false){ctx.textAlign=cen
 function box(ctx,x,y,w,h,fill,stroke='#dfd2ba',radius=12){ctx.beginPath();ctx.roundRect(x,y,w,h,radius);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.stroke();}
 function stone(ctx,x,y,side,r){circle(ctx,x+2,y+3,r,'rgba(0,0,0,.18)');circle(ctx,x,y,r,side===1?'#22292d':'#f6eee2');}
 export class CollectionView {
- constructor(mode,count,images,online=false){
-  this.mode=mode;this.count=mode==='ludo'?count:2;this.images=images;
+ constructor(mode,count,images,online=false,bot=false){
+  this.mode=mode;this.bot=bot;this.botDue=0;this.count=mode==='ludo'?count:2;this.images=images;
   this.rules=mode==='ludo'?window.createLudo(count):window.ClassicRules[mode]();
   this.selected=null;this.last=null;this.lastDice=0;this.online=online;this.request=null;
-  this.appearances={};this.loadAppearance=()=>{};this.ownSeat=()=>this.rules.turn;this.emoteSend=null;this.emotePressed=false;
+  this.appearances={};this.loadAppearance=()=>{};this.ownSeat=()=>this.bot?1:this.rules.turn;this.emoteSend=null;this.emotePressed=false;
   this.emotes=new BattleEmotes((seat,start,extended)=>{
    if(this.online&&this.emoteSend)this.emoteSend(start,extended);
    else this.emotes.apply(seat,start,extended);
   });
  }
  draw(ctx,now){
+  this.updateBot(now);
   ctx.fillStyle='#fff8ed';ctx.fillRect(0,0,720,1280);
   const icon=this.images[this.mode];if(icon.complete&&icon.naturalWidth)ctx.drawImage(icon,24,22,60,60);
   label(ctx,names[this.mode],96,66,33);box(ctx,550,20,145,65,'#fffdf5','#d8c7aa');label(ctx,'设置',590,62,25);ctx.strokeStyle='#d9c8a8';line(ctx,24,105,696,105);
@@ -36,6 +38,7 @@ export class CollectionView {
   if(this.mode==='go'&&!this.rules.winner){box(ctx,230,1100,180,62,'#e6eed7','#9bb594');label(ctx,'停一手',280,1141,24);}
   box(ctx,530,this.mode==='ludo'?1016:962,156,68,'#f5dfaa','#c49b55');
   label(ctx,'大笑表情',608,this.mode==='ludo'?1060:1006,22,'#352b1f',true);
+  if(this.bot&&!this.rules.winner)label(ctx,this.rules.turn===1?'你的回合':'电脑思考中',360,1080,21,'#766044',true);
   if(this.rules.winner){box(ctx,245,1170,230,60,'#e6eed7','#9bb594');label(ctx,'再来一局',295,1210,24);}
  }
  roster(ctx){
@@ -53,7 +56,7 @@ export class CollectionView {
    }else portrait(ctx,this.images,frame?'laugh':skin,this.mode==='ludo'?x+w-76:x+8,y+6,this.mode==='ludo'?72:100,this.mode==='ludo'?72:100,frame);
    const tx=this.mode==='ludo'?x+14:x+122;
    const title=this.mode==='ludo'?['红方','蓝方','黄方','绿方'][this.slot(side)]:this.mode==='xiangqi'?(side===1?'红方':'黑方'):(side===1?'黑棋':'白棋');
-   label(ctx,title,tx+20,y+36,23);
+   label(ctx,title+(this.bot?(side===1?' · 你':' · 电脑'):''),tx+20,y+36,23);
    label(ctx,active?'当前回合':'等待',tx,y+84,21,'#766044');
   }
  }
@@ -116,7 +119,8 @@ export class CollectionView {
  click(x,y){
   if(y>=1100&&y<=1162&&x<=200)return 'back';
   if(this.mode==='go'&&y>=1100&&y<=1162&&x>=230&&x<=410){this.submit({type:'pass'});return;}
-  if(!this.online&&this.rules.winner&&y>=1170&&y<=1230&&x>=245&&x<=475){this.rules=this.mode==='ludo'?window.createLudo(this.count):window.ClassicRules[this.mode]();this.selected=null;this.last=null;return;}
+  if(!this.online&&this.rules.winner&&y>=1170&&y<=1230&&x>=245&&x<=475){this.botDue=0;this.rules=this.mode==='ludo'?window.createLudo(this.count):window.ClassicRules[this.mode]();this.selected=null;this.last=null;return;}
+  if(this.bot&&this.rules.turn!==1)return;
   if(this.mode==='go'){
    const col=Math.round((x-43)/35.2),row=Math.round((y-277)/35.2);
    if(col>=0&&col<19&&row>=0&&row<19&&x>=24&&x<=696&&y>=258&&y<=932){const cell=row*19+col;this.submit({type:'place',cell});}
@@ -131,6 +135,17 @@ export class CollectionView {
    for(let k=0;k<4;k++){const [px,py]=this.position(this.rules.turn,k);if(Math.hypot(x-px,y-py)<30&&this.submit({type:'token',token:k}))break;}
   }
  }
+ updateBot(now){
+  if(!this.bot||this.online||this.rules.winner||this.rules.turn===1){this.botDue=0;return;}
+  if(!this.botDue){this.botDue=now+580;return;}
+  if(now<this.botDue)return;
+  this.botDue=0;
+  const action=chooseBotMove(this.mode,this.rules);
+  if(action){
+   if(action.type==='roll')action.roll=1+Math.floor(Math.random()*6);
+   this.apply(action);
+  }
+ }
  setRoster(roster){
   this.appearances=roster;
   for(const value of Object.values(roster))this.loadAppearance(value);
@@ -139,6 +154,7 @@ export class CollectionView {
  winner(){return this.rules.winner}
  submit(action){
   if(this.online)return this.request(action);
+  if(this.bot&&this.rules.turn!==1)return false;
   if(action.type==='roll')action.roll=1+Math.floor(Math.random()*6);
   return this.apply(action);
  }
@@ -161,7 +177,7 @@ export class CollectionView {
  press(x,y){
   const top=this.mode==='ludo'?1016:962;
   if(x>=530&&x<=686&&y>=top&&y<=top+68){
-   this.emotePressed=true;this.emotes.press(this.online?this.ownSeat():this.turn());
+   this.emotePressed=true;this.emotes.press(this.online?this.ownSeat():this.bot?1:this.turn());
   }
  }
  releaseEmote(){this.emotes.release();this.emotePressed=false;}
