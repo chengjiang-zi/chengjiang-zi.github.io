@@ -51,6 +51,11 @@ function text(value,x,y,size,color='#352b1f',align='left'){
 }
 function image(name,x,y,w,h){const im=images[name];if(im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w,h);}
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function scheduleNextFrame(){
+  const loading=document.querySelector('#loading');
+  if(loading)loading.hidden=true;
+  requestAnimationFrame(draw);
+}
 function draw(){
   const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
@@ -60,7 +65,7 @@ function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff8ed';ctx.fillRect(0,0,w,h);
   ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
   playMusic(match&&(!network||network.started)?'battle':'menu');
-  if(matchSettings){matchSettings.draw(ctx);requestAnimationFrame(draw);return;}
+  if(matchSettings){matchSettings.draw(ctx);scheduleNextFrame();return;}
   if(network&&!network.started){
     image('icon',28,34,76,76);text('奶棋',122,85,42);
     circle(360,342,132,'#e4ebdc');circle(360,342,92,'#fff9e7');
@@ -69,11 +74,11 @@ function draw(){
     text(network.message,360,650,28,'#352b1f','center');
     text('同一 Wi-Fi 即可对战',360,850,24,'#766044','center');
     box(250,1010,220,68,'#fff1d1',14,'#d4b475');text('返回大厅',360,1055,26,'#352b1f','center');
-    requestAnimationFrame(draw);return;
+    scheduleNextFrame();return;
   }
   if(match){
     match.draw(ctx,performance.now());
-    requestAnimationFrame(draw);
+    scheduleNextFrame();
     return;
   }
   image('icon',28,34,76,76);text('奶棋',122,85,42);text('金币 ∞',690,84,22,'#8c5f2f','right');
@@ -87,7 +92,7 @@ function draw(){
     const x=20+i*227;box(x,1172,218,84,i===page?'#edd7a8':'#fff8ed',18);
     text(['商店','对战','设置'][i],x+109,1225,26,'#352b1f','center');
   }
-  requestAnimationFrame(draw);
+  scheduleNextFrame();
 }
 function drawBattle(){
   ctx.save();ctx.translate(24,160);
@@ -178,8 +183,6 @@ canvas.addEventListener('pointerup',e=>{
   down=null;
 });
 canvas.addEventListener('pointercancel',()=>{frog.cancel();match?.cancelEmote();down=null;});
-const loading = document.querySelector('#loading');
-if(loading)loading.hidden=true;
 draw();
 
 
