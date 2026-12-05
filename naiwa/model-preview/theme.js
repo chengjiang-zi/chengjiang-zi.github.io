@@ -217,6 +217,40 @@
 window.bindChargeSounds = function(intro, loop) {
   const toggle = document.getElementById('laugh-mode');
   const normal = [intro.src, loop.src];
+  const originalPlay = intro.play.bind(intro);
+  const originalStop = intro.stop.bind(intro);
+  let enabled = false, chargeTimer;
+  function endCharge() {
+    clearInterval(chargeTimer);
+    chargeTimer = undefined;
+  }
+  intro.stop = function() { endCharge(); return originalStop(); };
+  intro.play = function() {
+    endCharge();
+    if (enabled) {
+      // One roll per press: ordinary laugh 2/3 of the time, surprise 1/3.
+      const surprise = Math.random() < 1 / 3;
+      const kind = surprise ? Math.floor(Math.random() * 4) : -1;
+      const rate = kind === 0 ? 0.5 : kind === 1 ? 2 : kind === 2 ? 0.75 : kind === 3 ? 1.3 : 1;
+      const speedOnly = kind >= 2;
+      intro.preservesPitch = speedOnly;
+      intro.mozPreservesPitch = speedOnly;
+      intro.webkitPreservesPitch = speedOnly;
+      intro.volume = kind === 1 ? 0.65 : 1;
+      const start = performance.now();
+      const update = () => {
+        const strength = Math.min((performance.now() - start) / 1800, 1);
+        intro.playbackRate = rate * (1 + 0.06 * strength);
+      };
+      update();
+      chargeTimer = setInterval(update, 100);
+    } else {
+      intro.playbackRate = 1;
+      intro.volume = 1;
+      intro.preservesPitch = true;
+    }
+    return originalPlay();
+  };
   function change(enabled) {
     [intro,loop].forEach((audio,index) => {
       audio.stop();
@@ -228,7 +262,6 @@ window.bindChargeSounds = function(intro, loop) {
     toggle.setAttribute('aria-pressed', String(enabled));
     toggle.textContent = '大笑模式 · ' + (enabled ? '开' : '关');
   }
-  let enabled = false;
   try { enabled = localStorage.getItem('milk-laugh-charge') === '1'; } catch {}
   change(enabled);
   toggle.onclick = () => {
