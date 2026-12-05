@@ -18,7 +18,7 @@ export class CollectionView {
  constructor(mode,count,images,online=false,bot=false){
   this.mode=mode;this.bot=bot;this.botDue=0;this.count=mode==='ludo'?count:2;this.images=images;
   this.rules=mode==='ludo'?window.createLudo(count):window.ClassicRules[mode]();
-  this.selected=null;this.last=null;this.lastDice=0;this.online=online;this.request=null;this.rematchRequest=null;this.rematchWaiting=()=>false;
+  this.selected=null;this.last=null;this.lastDice=0;this.diceAt=-Infinity;this.online=online;this.request=null;this.rematchRequest=null;this.rematchWaiting=()=>false;
   this.appearances={};this.loadAppearance=()=>{};this.ownSeat=()=>this.bot?1:this.rules.turn;this.emoteSend=null;this.emotePressed=false;
   this.emotes=new BattleEmotes((seat,start,extended)=>{
    if(this.online&&this.emoteSend)this.emoteSend(start,extended);
@@ -33,7 +33,7 @@ export class CollectionView {
   this.roster(ctx);
   if(this.mode==='go')this.go(ctx);
   else if(this.mode==='xiangqi')this.xiangqi(ctx);
-  else this.ludo(ctx);
+  else this.ludo(ctx,now);
   box(ctx,22,1100,178,62,'#fff1d1','#d4b475');label(ctx,'返回大厅',52,1141,24);
   if(this.mode==='go'&&!this.rules.winner){box(ctx,230,1100,180,62,'#e6eed7','#9bb594');label(ctx,'停一手',280,1141,24);}
   box(ctx,530,this.mode==='ludo'?1016:962,156,68,'#f5dfaa','#c49b55');
@@ -85,10 +85,18 @@ export class CollectionView {
   }
   for(const y of [0,7]){line(ctx,283,285+y*67,437,285+(y+2)*67);line(ctx,437,285+y*67,283,285+(y+2)*67);}
   label(ctx,'楚 河',200,600,30,'#5b432d',true);label(ctx,'漢 界',520,600,30,'#5b432d',true);
+  if(this.selected!==null){
+   const flip=this.online&&this.ownSeat()===2;
+   for(let i=0;i<90;i++)if(this.rules.canMove(this.selected,i,this.rules.turn)){
+    const x=52+(flip?8-i%9:i%9)*77,y=285+(flip?9-Math.floor(i/9):Math.floor(i/9))*67;
+    circle(ctx,x,y,6,'#d3a842');
+   }
+  }
   this.rules.cells.forEach((piece,i)=>{
    if(!piece)return;const flip=this.online&&this.ownSeat()===2;const x=52+(flip?8-i%9:i%9)*77,y=285+(flip?9-Math.floor(i/9):Math.floor(i/9))*67;
    circle(ctx,x+2,y+5,29,'rgba(0,0,0,.28)');circle(ctx,x,y,29,'#e8c892');
-   ctx.strokeStyle=i===this.selected?'#b78b2d':'#a97b46';ctx.lineWidth=i===this.selected?3:2;ctx.beginPath();ctx.arc(x,y,i===this.selected?32:25,0,Math.PI*2);ctx.stroke();
+   const marked=i===this.selected||i===this.last;
+   ctx.strokeStyle=marked?'#b78b2d':'#a97b46';ctx.lineWidth=marked?3:2;ctx.beginPath();ctx.arc(x,y,marked?32:25,0,Math.PI*2);ctx.stroke();
    label(ctx,this.rules.label(i),x,y+11,31,piece>0?'#b53c32':'#30383f',true);
   });
  }
@@ -101,7 +109,7 @@ export class CollectionView {
   if(progress<52){const [x,y]=track((slot*13+progress)%52);return [x+offset[0],y+offset[1]];}
   const [x,y]=track(slot*13),t=(progress-50)/8;return [x+(360-x)*t+offset[0],y+(597-y)*t+offset[1]];
  }
- ludo(ctx){
+ ludo(ctx,now){
   ctx.fillStyle='#f3e9d0';ctx.fillRect(24,255,672,684);ctx.strokeStyle='#746b56';ctx.lineWidth=4;ctx.strokeRect(24,255,672,684);
   for(let i=0;i<52;i++){const [x,y]=track(i);ctx.fillStyle=colors[i%4];ctx.globalAlpha=.7;ctx.fillRect(x-21,y-21,42,42);ctx.globalAlpha=1;ctx.strokeStyle='#796c58';ctx.lineWidth=1;ctx.strokeRect(x-21,y-21,42,42);}
   for(let side=1;side<=this.count;side++){
@@ -118,10 +126,14 @@ export class CollectionView {
    }
   }
   circle(ctx,360,597,39,'#2c394b');label(ctx,'终点',360,605,23,'#fff8ed',true);
-  box(ctx,257,949,56,56,'#fffdf6','#806f54',10);
-  const n=this.lastDice;const dots=[];
+  const elapsed=Math.max(0,now-this.diceAt),animating=profile.motion&&elapsed<700;
+  const spin=animating?Math.sin(elapsed*Math.PI/700)*7:0;
+  ctx.save();ctx.translate(285,977);ctx.rotate(spin*.08);ctx.scale(1+Math.abs(spin)*.015,1+Math.abs(spin)*.015);
+  box(ctx,-28,-28,56,56,'#fffdf6','#806f54',10);
+  const n=animating?Math.floor(elapsed*.018)%6+1:this.lastDice;const dots=[];
   if(n%2)dots.push([0,0]);if(n>=2)dots.push([-14,-14],[14,14]);if(n>=4)dots.push([-14,14],[14,-14]);if(n>=6)dots.push([-14,0],[14,0]);
-  dots.forEach(([x,y])=>circle(ctx,285+x,977+y,4,'#263346'));
+  dots.forEach(([x,y])=>circle(ctx,x,y,4,'#263346'));
+  ctx.restore();
   label(ctx,'骰子',330,986,30,'#b78b2d');label(ctx,'6 起飞 · 同色跳跃',28,1031,20,'#766044');
  }
  click(x,y){
@@ -133,6 +145,7 @@ export class CollectionView {
    return;
   }
   if(this.bot&&this.rules.turn!==1)return;
+  if(this.online&&this.rules.turn!==this.ownSeat())return;
   if(this.mode==='go'){
    const col=Math.round((x-43)/35.2),row=Math.round((y-277)/35.2);
    if(col>=0&&col<19&&row>=0&&row<19&&x>=24&&x<=696&&y>=258&&y<=932){const cell=row*19+col;this.submit({type:'place',cell});}
@@ -162,7 +175,7 @@ export class CollectionView {
   this.emotes.clear();
   this.botDue=0;
   this.rules=this.mode==='ludo'?window.createLudo(this.count):window.ClassicRules[this.mode]();
-  this.selected=null;this.last=null;this.lastDice=0;
+  this.selected=null;this.last=null;this.lastDice=0;this.diceAt=-Infinity;
  }
  setRoster(roster){
   this.appearances=roster;
@@ -186,7 +199,7 @@ export class CollectionView {
    result=this.rules.act({from:action.from,cell:action.cell});
    if(result){this.last=action.cell;this.selected=null;}
   }else if(this.mode==='ludo'&&action.type==='roll'&&Number.isInteger(action.roll)){
-   result=this.rules.act({roll:action.roll});if(result)this.lastDice=action.roll;
+   result=this.rules.act({roll:action.roll});if(result){this.lastDice=action.roll;this.diceAt=performance.now();}
   }else if(this.mode==='ludo'&&action.type==='token'&&Number.isInteger(action.token)){
    result=this.rules.act({token:action.token});
   }
