@@ -9,7 +9,7 @@
 <a href="#jump">奶娃跳一跳<small>按住蓄力，松手起跳</small></a>
 <a href="#board">棋类大厅<small>五子棋、围棋、象棋、飞行棋</small></a>
 <a href="#gomoku">轻量五子棋</a></main>
-<section hidden><nav><a href="#">‹ 返回奶棋大厅</a></nav></section>
+<section hidden><nav><a href="#">‹ 返回奶棋大厅</a></nav><article id="compat" hidden style="padding:24px;max-width:440px;margin:auto"><h2>当前浏览器无法运行完整棋类大厅</h2><p id="reason"></p><p>完整棋类支持五子棋、围棋、象棋、飞行棋。可以用系统浏览器或新版 Chrome 打开本页再试。</p><p><a href="#gomoku">直接玩网页版五子棋</a></p><p><a href="#jump">进入奶娃跳一跳</a></p></article></section>
 <script>
 const routes={jump:['../index.html','奶娃跳一跳'],board:['board.html','棋类大厅'],gomoku:['../hall/gomoku/','轻量五子棋']};
 const main=document.querySelector('main'), section=document.querySelector('section');
@@ -18,7 +18,19 @@ function render(){
   const previous=section.querySelector('iframe');
   if(previous)previous.remove();
   main.hidden=!!route;section.hidden=!route;
+  const notice=document.getElementById('compat');
+  notice.hidden=true;
   if(!route)return;
+  if(location.hash==='#board') {
+    let reason='';
+    if(typeof WebAssembly==='undefined') reason='此浏览器未启用 WebAssembly，无法启动游戏引擎。';
+    else {
+      const gl=document.createElement('canvas').getContext('webgl2');
+      if(!gl) reason='此浏览器未提供 WebGL 2 图形支持。';
+      else gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+    if(reason){document.getElementById('reason').textContent=reason;notice.hidden=false;return;}
+  }
   const frame=document.createElement('iframe');
   frame.title=route[1];frame.allow='autoplay; clipboard-write; web-share; fullscreen';
   frame.src=route[0];section.appendChild(frame);
