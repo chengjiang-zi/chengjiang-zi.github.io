@@ -21,6 +21,7 @@ function openMilkMenu(score, best, play) {
   const finished = score !== null;
   if (finished) field('article > img').src = 'model-preview/emotes/' + nextResultFace() + '.webp';
   milkPanel.hidden = false;
+  if(!finished)field('.play').disabled=true;
   field('h1').textContent = finished ? '奶娃的跳跃成绩单' : '奶娃跳一跳';
   field('strong').textContent = finished ? score + ' 分' : '';
   field('p').textContent = finished ? '本机最佳 '+Math.max(best || 0, score)+' 分' : '按住蓄力，松手跳跃。';
@@ -34,7 +35,7 @@ function openMilkMenu(score, best, play) {
     catch { field('small').textContent = '图片生成失败，请再试一次'; }
   };
 }
-window.milkMenu = {start:play=>openMilkMenu(null,0,play),result:openMilkMenu};
+window.milkMenu = {start:play=>{openMilkMenu(null,0,play);window.jumpLoader.gameReady();},result:openMilkMenu};
 
 const scoreDialog = document.createElement('dialog');
 scoreDialog.id = 'score-picture';

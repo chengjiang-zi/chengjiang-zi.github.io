@@ -23,15 +23,12 @@
     getLevel(name){return levels[name];},
     setVolume(value){this.setLevel('master',value);},getVolume(){return levels.master;}
   };
-  const music=window.jumpAudio.register(new Audio('preview-v3/assets/lobby_2.mp3'),'music');
-  music.loop=true;music.preload='none';
-  function startMusic(){unlock();music.play().catch(()=>{});}
-  document.addEventListener('pointerdown',startMusic,{once:true});
-  document.addEventListener('keydown',startMusic,{once:true});
+  document.addEventListener('pointerdown',unlock,{once:true});
+  document.addEventListener('keydown',unlock,{once:true});
   const button=document.createElement('button');
   button.id='jump-settings-open';button.type='button';button.textContent='设置';button.setAttribute('aria-haspopup','dialog');
   const overlay=document.createElement('div');overlay.id='jump-settings-overlay';overlay.hidden=true;
-  overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="jump-settings-title"><header><div><h2 id="jump-settings-title">设置</h2><p>声音与辅助</p></div><button type="button" class="close" aria-label="关闭设置">关闭</button></header><div class="volume"><div class="volume-control"><div class="row"><label for="jump-master">总音量</label><output for="jump-master"></output></div><input id="jump-master" data-level="master" type="range" min="0" max="200" step="1"></div><div class="volume-control"><div class="row"><label for="jump-music">背景音乐</label><output for="jump-music"></output></div><input id="jump-music" data-level="music" type="range" min="0" max="200" step="1"></div><div class="volume-control"><div class="row"><label for="jump-sfx">游戏音效</label><output for="jump-sfx"></output></div><input id="jump-sfx" data-level="sfx" type="range" min="0" max="200" step="1"></div><p>手机的系统音量也会影响播放。</p></div><div class="settings-row"><div><strong>大笑模式</strong><p>蓄力时播放奶娃笑声</p></div><button type="button" data-option="laugh" aria-pressed="false">关闭</button></div><div class="settings-row"><div><strong>落点辅助</strong><p>蓄力时显示预计轨迹</p></div><button type="button" data-option="assist" aria-pressed="false">关闭</button></div><button type="button" class="done">返回游戏</button></section>';
+  overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="jump-settings-title"><header><div><h2 id="jump-settings-title">设置</h2><p>声音与辅助</p></div><button type="button" class="close" aria-label="关闭设置">关闭</button></header><div class="volume"><div class="volume-control"><div class="row"><label for="jump-master">总音量</label><output for="jump-master"></output></div><input id="jump-master" data-level="master" type="range" min="0" max="200" step="1"></div><div class="volume-control"><div class="row"><label for="jump-music">背景音乐（原版无）</label><output for="jump-music"></output></div><input id="jump-music" data-level="music" type="range" disabled min="0" max="200" step="1"></div><div class="volume-control"><div class="row"><label for="jump-sfx">游戏音效</label><output for="jump-sfx"></output></div><input id="jump-sfx" data-level="sfx" type="range" min="0" max="200" step="1"></div><p>手机的系统音量也会影响播放。</p></div><div class="settings-row"><div><strong>大笑模式</strong><p>蓄力时播放奶娃笑声</p></div><button type="button" data-option="laugh" aria-pressed="false">关闭</button></div><div class="settings-row"><div><strong>落点辅助</strong><p>蓄力时显示预计轨迹</p></div><button type="button" data-option="assist" aria-pressed="false">关闭</button></div><button type="button" class="done">返回游戏</button></section>';
   document.body.append(button,overlay);
   const sliders=overlay.querySelectorAll('[data-level]');
   const options={laugh:'#laugh-mode',assist:'#jump-assist'};
