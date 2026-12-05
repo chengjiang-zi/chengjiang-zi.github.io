@@ -1,12 +1,12 @@
-import {Wardrobe} from './wardrobe.js?v=sfx13';
-import {portrait} from './appearance.js?v=sfx13';
-import {SettingsView} from './settings-view.js?v=sfx13';
-import {profile} from './profile.js?v=sfx13';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=sfx13';
-import {OnlineMatch} from './online-match.js?v=sfx13';
-import {CollectionView} from './collection-view.js?v=hints14';
-import {GomokuView} from './gomoku-view.js?v=sfx13';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=sfx13';
+import {Wardrobe} from './wardrobe.js?v=profile15';
+import {portrait} from './appearance.js?v=profile15';
+import {SettingsView} from './settings-view.js?v=profile15';
+import {profile} from './profile.js?v=profile15';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=profile15';
+import {OnlineMatch} from './online-match.js?v=profile15';
+import {CollectionView} from './collection-view.js?v=profile15';
+import {GomokuView} from './gomoku-view.js?v=profile15';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=profile15';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');

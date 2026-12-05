@@ -1,4 +1,4 @@
-import {profile} from './profile.js?v=sfx13';
+import {profile} from './profile.js?v=profile15';
 const music=new Audio();
 music.loop=true;
 let current='',channel='',started=false;

@@ -1,8 +1,8 @@
-import {BattleEmotes} from './battle-emotes.js?v=sfx13';
-import {profile} from './profile.js?v=sfx13';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=sfx13';
-import {GomokuMatch} from './gomoku-match.js?v=sfx13';
-import {playSfx} from './sound.js?v=sfx13';
+import {BattleEmotes} from './battle-emotes.js?v=profile15';
+import {profile} from './profile.js?v=profile15';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=profile15';
+import {GomokuMatch} from './gomoku-match.js?v=profile15';
+import {playSfx} from './sound.js?v=profile15';
 
 function rounded(ctx,x,y,w,h,r,fill,stroke){
   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();

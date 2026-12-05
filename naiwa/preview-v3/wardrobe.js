@@ -1,6 +1,6 @@
-import {profile,saveProfile} from './profile.js?v=sfx13';
-import {skinNames,stoneNames,familyNames,themes,portrait,drawStone,boardTheme} from './appearance.js?v=sfx13';
-import {playMusic} from './sound.js?v=sfx13';
+import {profile,saveProfile} from './profile.js?v=profile15';
+import {skinNames,stoneNames,familyNames,themes,portrait,drawStone,boardTheme} from './appearance.js?v=profile15';
+import {playMusic} from './sound.js?v=profile15';
 function box(ctx,x,y,w,h,fill,edge='#dfd2ba',r=14){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.stroke();
 }
