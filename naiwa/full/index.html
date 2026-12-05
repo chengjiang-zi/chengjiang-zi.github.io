@@ -92,7 +92,7 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<script src=../hall/gomoku/peerjs.min.js></script><script src=music.js></script><script src=matchmaking.js></script>
+<script src=../hall/gomoku/peerjs.min.js></script><script defer src=mobile-entry.js></script><script src=music.js></script><script src=matchmaking.js></script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -111,8 +111,21 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7279488,"index.wasm":37685705},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7279760,"index.wasm":37685705},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
+if (matchMedia('(pointer: coarse)').matches) {
+  const canvas = document.getElementById('canvas');
+  const resize = () => {
+    canvas.style.width = innerWidth + 'px';
+    canvas.style.height = innerHeight + 'px';
+    const scale = Math.min(devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(innerWidth * scale);
+    canvas.height = Math.round(innerHeight * scale);
+  };
+  GODOT_CONFIG.canvasResizePolicy = 0;
+  resize();
+  window.addEventListener('resize', resize);
+}
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
