@@ -246,4 +246,6 @@ canvas.addEventListener('pointercancel',()=>{frog.cancel();match?.cancelEmote();
 draw();
 
 
-window.addEventListener('pagehide',()=>{if(network)network.close();});
+window.addEventListener('pagehide',()=>{
+  if(network&&!network.closed)network.fail('页面已离开，对局结束，请重新匹配');
+});
