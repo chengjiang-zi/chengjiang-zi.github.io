@@ -204,3 +204,24 @@
 })();
 
 
+
+window.bindChargeSounds = function(intro, loop) {
+  const toggle = document.getElementById('laugh-mode');
+  const normal = [intro.src, loop.src];
+  function change(enabled) {
+    [intro,loop].forEach((audio,index) => {
+      audio.stop();
+      audio.src = enabled ? 'model-preview/laugh.wav' : normal[index];
+    });
+    toggle.setAttribute('aria-pressed', String(enabled));
+    toggle.textContent = '大笑模式 · ' + (enabled ? '开' : '关');
+  }
+  let enabled = false;
+  try { enabled = localStorage.getItem('milk-laugh-charge') === '1'; } catch {}
+  change(enabled);
+  toggle.onclick = () => {
+    enabled = !enabled;
+    change(enabled);
+    try { localStorage.setItem('milk-laugh-charge',enabled ? '1' : '0'); } catch {}
+  };
+};

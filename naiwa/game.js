@@ -14379,7 +14379,7 @@ define("game.js", function (require, module, exports) {
                     if (!(e instanceof t))throw new TypeError("Cannot call a class as a function")
                 }(this, e), this.game = t, this.musicPool = ["success", "combo1", "combo2", "combo3", "combo4", "combo5", "combo6", "combo7", "combo8", "scale_intro", "scale_loop", "restart", "fall", "fall_2", "pop", "icon", "sing", "store", "water"], this.musicPool.forEach(function (e) {
                     i[e] = wx.createInnerAudioContext(), i[e].src = r.AUDIO[e]
-                }), this.scale_loop.loop = !0, this.store.onPlay(function () {
+                }), window.bindChargeSounds(this.scale_intro,this.scale_loop), this.scale_loop.loop = !0, this.store.onPlay(function () {
                     i.store.before && i.store.before()
                 }), this.store.onEnded(function () {
                     i.store.after && i.store.after(), i.timer = setTimeout(function () {

@@ -9,3 +9,6 @@
 #milk-menu .share{border:0;background:transparent;color:#554434;text-decoration:underline;text-underline-offset:4px;padding:12px}
 #milk-menu small{display:block}#milk-menu input{box-sizing:border-box;width:100%}
 body:has(#milk-menu:not([hidden])) #laugh{visibility:hidden}
+#laugh-mode{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:14px;z-index:5;border:2px solid #9a723b;border-radius:18px;background:#fff4d7;color:#493622;padding:12px 16px;font:bold 16px system-ui;touch-action:manipulation}
+#laugh-mode[aria-pressed=true]{background:#ffc846}
+body:has(#milk-menu:not([hidden])) #laugh-mode{visibility:hidden}
