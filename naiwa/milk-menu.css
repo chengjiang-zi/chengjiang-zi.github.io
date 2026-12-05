@@ -1,0 +1,11 @@
+#milk-menu:not([hidden]){position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:auto;background:#37322b70;color:#382c23;font:600 16px/1.5 system-ui,sans-serif}
+#milk-menu article{box-sizing:border-box;width:min(85%,350px);padding:22px clamp(15px,5vw,30px);border-radius:26px;background:#fff4d7;text-align:center;box-shadow:0 8px 0 #59463250}
+#milk-menu img{display:block;width:min(32vw,130px,21vh);margin:auto}
+#milk-menu h1{margin:8px 0;font-size:clamp(22px,6vw,32px)}
+#milk-menu strong{display:block;font-size:clamp(36px,10vw,64px);line-height:1.05;font-variant-numeric:tabular-nums}
+#milk-menu p{font-size:15px;margin:12px 0 18px}
+#milk-menu button{cursor:pointer;font:inherit}
+#milk-menu .play{display:block;width:100%;border:0;border-radius:13px;padding:12px;background:#ffc846;color:#392915;box-shadow:0 3px 0 #b18532}
+#milk-menu .share{border:0;background:transparent;color:#554434;text-decoration:underline;text-underline-offset:4px;padding:12px}
+#milk-menu small{display:block}#milk-menu input{box-sizing:border-box;width:100%}
+body:has(#milk-menu:not([hidden])) #laugh{visibility:hidden}
