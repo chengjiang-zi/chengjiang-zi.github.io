@@ -1,8 +1,14 @@
-import {profile} from './profile.js?v=audio9';
+import {profile} from './profile.js?v=sfx13';
 const music=new Audio();
 music.loop=true;
 let current='',channel='',started=false;
 const lastRandom={menu:'',battle:''};
+const effects={};
+for(const id of ['stone_place','round_win','round_end']){
+  const audio=new Audio('assets/'+id+'.wav');
+  audio.preload='auto';
+  effects[id]={audio,ready:false,priming:false,serial:0};
+}
 export function updateAudio(){
   music.volume=Math.max(0,Math.min(1,profile.master*profile.music));
 }
@@ -31,9 +37,29 @@ function setChannel(value){channel=value;}
 export function unlockAudio(){
   started=true;
   if(current&&music.paused)music.play().catch(()=>{});
+  for(const effect of Object.values(effects)){
+    if(effect.ready||effect.priming||!effect.audio.paused)continue;
+    effect.priming=true;
+    const serial=effect.serial;
+    effect.audio.volume=0;
+    const pending=effect.audio.play();
+    if(pending&&typeof pending.then==='function')pending.then(()=>{
+      effect.ready=true;effect.priming=false;
+      if(effect.serial===serial)effect.audio.pause();
+    },()=>{effect.priming=false;});
+    else{effect.ready=true;effect.priming=false;effect.audio.pause();}
+  }
 }
 export function configureSfx(audio){
   audio.volume=Math.max(0,Math.min(1,profile.master*profile.sfx));
   return audio;
+}
+export function playSfx(id){
+  const effect=effects[id];if(!effect)return;
+  effect.serial++;
+  configureSfx(effect.audio);
+  try{effect.audio.currentTime=0;}catch(_){}
+  const pending=effect.audio.play();
+  if(pending&&typeof pending.catch==='function')pending.catch(()=>{});
 }
 export function stopMusic(){music.pause();}

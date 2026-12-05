@@ -1,5 +1,5 @@
-import {configureSfx} from './sound.js?v=audio9';
-import {createGomoku} from './gomoku.js?v=audio9';
+import {playSfx} from './sound.js?v=sfx13';
+import {createGomoku} from './gomoku.js?v=sfx13';
 
 const directions = [[1,0],[0,1],[1,1],[1,-1]];
 function value(cells,x,y,player) {
@@ -34,15 +34,12 @@ export class GomokuMatch {
     this.bot=bot;
     this.botDue=0;
     this.placedAt=0;
-    this.sound=new Audio('assets/stone_place.wav');
   }
   place(x,y,now=performance.now()){
     if(this.bot&&this.game.state.turn!==1)return false;
     if(!this.game.play(x,y,this.game.state.turn))return false;
     this.placedAt=now;
-    configureSfx(this.sound);
-    this.sound.currentTime=0;
-    this.sound.play().catch(()=>{});
+    playSfx('stone_place');
     if(this.bot&&!this.game.state.winner)this.botDue=now+420;
     return true;
   }
@@ -52,11 +49,9 @@ export class GomokuMatch {
       const move=botMove(this.game.state.cells);
       if(move&&this.game.play(move[0],move[1],2)){
         this.placedAt=now;
-        configureSfx(this.sound);
-    this.sound.currentTime=0;
-        this.sound.play().catch(()=>{});
+        playSfx('stone_place');
       }
     }
   }
-  dispose(){this.botDue=0;this.sound.pause();}
+  dispose(){this.botDue=0;}
 }

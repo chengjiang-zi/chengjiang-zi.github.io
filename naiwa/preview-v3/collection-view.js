@@ -1,10 +1,11 @@
-import {chooseBotMove} from './bot-collection.js?v=audio9';
-import {drawFrogFrame} from './frog-emote.js?v=audio9';
-import {BattleEmotes} from './battle-emotes.js?v=reset11';
-import {profile} from './profile.js?v=audio9';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=audio9';
-import './rules.js?v=audio9';
-import './ludo.js?v=audio9';
+import {chooseBotMove} from './bot-collection.js?v=sfx13';
+import {drawFrogFrame} from './frog-emote.js?v=sfx13';
+import {BattleEmotes} from './battle-emotes.js?v=sfx13';
+import {profile} from './profile.js?v=sfx13';
+import {playSfx} from './sound.js?v=sfx13';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=sfx13';
+import './rules.js?v=sfx13';
+import './ludo.js?v=sfx13';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};
@@ -202,6 +203,13 @@ export class CollectionView {
    result=this.rules.act({roll:action.roll});if(result){this.lastDice=action.roll;this.diceAt=performance.now();}
   }else if(this.mode==='ludo'&&action.type==='token'&&Number.isInteger(action.token)){
    result=this.rules.act({token:action.token});
+  }
+  if(result){
+   playSfx('stone_place');
+   if(this.rules.winner){
+    const won=this.online?this.rules.winner===this.ownSeat():!this.bot||this.rules.winner===1;
+    playSfx(won?'round_win':'round_end');
+   }
   }
   return result;
  }

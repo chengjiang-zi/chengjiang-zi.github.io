@@ -1,7 +1,8 @@
-import {BattleEmotes} from './battle-emotes.js?v=reset11';
-import {profile} from './profile.js?v=audio9';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=audio9';
-import {GomokuMatch} from './gomoku-match.js?v=audio9';
+import {BattleEmotes} from './battle-emotes.js?v=sfx13';
+import {profile} from './profile.js?v=sfx13';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=sfx13';
+import {GomokuMatch} from './gomoku-match.js?v=sfx13';
+import {playSfx} from './sound.js?v=sfx13';
 
 function rounded(ctx,x,y,w,h,r,fill,stroke){
   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
@@ -21,6 +22,7 @@ export class GomokuView {
     this.rematchWaiting=()=>false;
     this.ownSeat=()=>this.match.game.state.turn;
     this.roster={};this.loadAppearance=()=>{};
+    this.announcedWinner=false;
     this.emoteSend=null;
     this.emotePressed=false;
     this.emotes=new BattleEmotes((seat,start,extended)=>{
@@ -31,6 +33,11 @@ export class GomokuView {
   draw(ctx,now){
     const state=this.match.game.state;
     this.match.update(now);
+    if(state.winner&&!this.announcedWinner){
+      this.announcedWinner=true;
+      const won=this.online?state.winner===this.ownSeat():!this.bot||state.winner===1;
+      playSfx(won&&state.winner!==3?'round_win':'round_end');
+    }
     ctx.fillStyle='#fff8ed';ctx.fillRect(0,0,720,1280);
     if(this.images.gomoku.complete)ctx.drawImage(this.images.gomoku,24,22,60,60);
     label(ctx,'五子棋',96,66,33);
@@ -110,6 +117,7 @@ export class GomokuView {
   }
   reset(){
     this.emotes.clear();
+    this.announcedWinner=false;
     this.match.dispose();
     this.match=new GomokuMatch(this.bot);
   }
