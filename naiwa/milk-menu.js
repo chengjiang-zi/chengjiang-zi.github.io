@@ -1,7 +1,7 @@
 const milkPanel = document.createElement('section');
 milkPanel.id = 'milk-menu';
 milkPanel.hidden = true;
-milkPanel.innerHTML = '<article><img src="model-preview/emotes/1136.webp" alt=""><h1></h1><strong></strong><p></p><button class="play"></button><button class="share">分享成绩</button><small role="status"></small></article>';
+milkPanel.innerHTML = '<article><img src="model-preview/emotes/1136.webp" alt=""><h1></h1><strong></strong><p></p><button class="play"></button><button class="share">分享成绩</button><a class="hall" href="hall/" target="_top">游戏厅 · 奶棋</a><small role="status"></small></article>';
 document.body.append(milkPanel);
 const field = selector => milkPanel.querySelector(selector);
 const rawTarget = new URLSearchParams(location.search).get('score');

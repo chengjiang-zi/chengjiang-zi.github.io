@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE9AB"/><stop offset="1" stop-color="#F7AE4B"/></linearGradient>
+  <linearGradient id="frog" x1="0.2" y1="0" x2="0.8" y2="1"><stop stop-color="#FFF39A"/><stop offset="1" stop-color="#F7C654"/></linearGradient>
+  <linearGradient id="black" x1="0" y1="0" x2="0.7" y2="1"><stop stop-color="#475965"/><stop offset="1" stop-color="#202B35"/></linearGradient>
+ </defs>
+ <rect width="512" height="512" fill="url(#bg)"/>
+ <circle cx="256" cy="244" r="188" fill="#FFF4CB" opacity=".62"/>
+ <path d="M76 352H436M76 392H436M76 432H436M136 326V452M196 326V452M256 326V452M316 326V452M376 326V452" stroke="#B97432" opacity=".23" stroke-width="4" stroke-linecap="round"/>
+ <ellipse cx="256" cy="400" rx="160" ry="23" fill="#9A582E" opacity=".15"/>
+ <!-- Milk frog: compact, upright silhouette, no lettering. -->
+ <path d="M128 299C118 258 125 218 151 185C146 140 178 104 221 103C244 102 265 113 280 130C299 117 324 120 342 136C362 155 365 180 354 203C382 235 385 284 367 322C348 364 310 390 258 389C193 390 145 359 128 299Z" fill="#B77735" stroke="#825126" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M128 286C119 248 131 215 155 183C147 143 177 109 219 108C244 107 265 119 280 137C300 122 325 126 341 143C357 161 358 183 349 204C377 236 379 277 361 313C341 350 305 376 258 376C197 376 145 345 128 286Z" fill="url(#frog)" stroke="#A76C31" stroke-width="5"/>
+ <path d="M166 274C167 235 202 212 246 216C291 219 321 253 318 292C316 335 287 359 245 358C200 357 168 328 166 274Z" fill="#FFF0B8"/>
+ <ellipse cx="205" cy="167" rx="24" ry="28" fill="#F4F8D5" stroke="#9A813A" stroke-width="3"/>
+ <ellipse cx="315" cy="168" rx="24" ry="28" fill="#F4F8D5" stroke="#9A813A" stroke-width="3"/>
+ <ellipse cx="207" cy="170" rx="15" ry="19" fill="#55784C"/><ellipse cx="315" cy="171" rx="15" ry="19" fill="#55784C"/>
+ <ellipse cx="208" cy="170" rx="8" ry="13" fill="#29352E"/><ellipse cx="315" cy="171" rx="8" ry="13" fill="#29352E"/>
+ <circle cx="213" cy="163" r="5" fill="#FFFDF2"/><circle cx="320" cy="164" r="5" fill="#FFFDF2"/>
+ <path d="M227 207Q260 232 293 207" fill="none" stroke="#78502D" stroke-width="6" stroke-linecap="round"/>
+ <ellipse cx="181" cy="205" rx="14" ry="7" fill="#EDAA62" opacity=".85"/><ellipse cx="336" cy="206" rx="14" ry="7" fill="#EDAA62" opacity=".85"/>
+ <!-- Held black and white stones: clear board-game identity. -->
+ <ellipse cx="212" cy="316" rx="49" ry="46" fill="#1D2830" stroke="#17252C" stroke-width="5"/>
+ <ellipse cx="212" cy="307" rx="45" ry="39" fill="url(#black)"/>
+ <path d="M184 293Q207 270 232 286" fill="none" stroke="#A0B1B1" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+ <ellipse cx="304" cy="324" rx="46" ry="42" fill="#C5A46F" stroke="#9B7039" stroke-width="5"/>
+ <ellipse cx="304" cy="315" rx="43" ry="36" fill="#FFF9E8"/>
+ <path d="M280 307Q302 286 324 300" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+ <path d="M145 265Q151 252 168 265L187 298Q196 315 183 325Q169 335 155 318L141 297Q134 278 145 265Z" fill="#F5CA59" stroke="#AE7431" stroke-width="5"/>
+ <path d="M365 269Q348 251 335 270L323 302Q316 318 329 326Q345 334 355 316L369 289Q374 278 365 269Z" fill="#F5CA59" stroke="#AE7431" stroke-width="5"/>
+ <path d="M382 116L390 135L409 143L390 151L382 170L374 151L355 143L374 135Z" fill="#FFF9DF" stroke="#C88939" stroke-width="3" stroke-linejoin="round"/>
+</svg>

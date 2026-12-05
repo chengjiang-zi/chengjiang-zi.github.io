@@ -19,3 +19,4 @@ body:has(#milk-menu:not([hidden])) #laugh-mode{visibility:hidden}
 #score-picture div{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 #score-picture button,#score-picture a{padding:10px;border:0;border-radius:10px;color:inherit;background:#f0e2c6;font:inherit;cursor:pointer;text-decoration:none}
 #score-picture a{background:#ffcb51;font-weight:700}
+#milk-menu .hall{display:block;width:fit-content;margin:12px auto 0;color:#61503c;font-size:14px;text-underline-offset:3px}
