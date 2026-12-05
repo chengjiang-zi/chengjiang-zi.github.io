@@ -1,8 +1,8 @@
-import {BattleEmotes} from './battle-emotes.js?v=load16';
-import {profile} from './profile.js?v=load16';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=load16';
-import {GomokuMatch} from './gomoku-match.js?v=load16';
-import {playSfx} from './sound.js?v=load16';
+import {BattleEmotes} from './battle-emotes.js?v=cleanup19';
+import {profile} from './profile.js?v=cleanup19';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=cleanup19';
+import {GomokuMatch} from './gomoku-match.js?v=cleanup19';
+import {playSfx,stopSfx} from './sound.js?v=cleanup19';
 
 function rounded(ctx,x,y,w,h,r,fill,stroke){
   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
@@ -117,6 +117,7 @@ export class GomokuView {
   }
   reset(){
     this.emotes.clear();
+    stopSfx();
     this.announcedWinner=false;
     this.match.dispose();
     this.match=new GomokuMatch(this.bot);
@@ -139,5 +140,5 @@ export class GomokuView {
   }
   releaseEmote(){this.emotes.release();this.emotePressed=false;}
   cancelEmote(){this.emotes.cancel();this.emotePressed=false;}
-  dispose(){this.emotes.dispose();this.match.dispose();}
+  dispose(){this.emotes.dispose();this.match.dispose();stopSfx();}
 }

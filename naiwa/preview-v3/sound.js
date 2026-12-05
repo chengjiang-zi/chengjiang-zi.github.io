@@ -1,4 +1,4 @@
-import {profile} from './profile.js?v=load16';
+import {profile} from './profile.js?v=cleanup19';
 const music=new Audio();
 music.preload='none';
 music.loop=true;
@@ -63,5 +63,12 @@ export function playSfx(id){
   try{effect.audio.currentTime=0;}catch(_){}
   const pending=effect.audio.play();
   if(pending&&typeof pending.catch==='function')pending.catch(()=>{});
+}
+export function stopSfx(){
+  for(const effect of Object.values(effects)){
+    effect.serial++;
+    effect.audio.pause();
+    try{effect.audio.currentTime=0;}catch(_){}
+  }
 }
 export function stopMusic(){music.pause();}

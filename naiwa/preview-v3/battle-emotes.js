@@ -1,4 +1,4 @@
-import {configureSfx} from './sound.js?v=load16';
+import {configureSfx} from './sound.js?v=cleanup19';
 
 export class BattleEmotes {
   constructor(send, now=()=>performance.now()){

@@ -1,11 +1,11 @@
-import {chooseBotMove} from './bot-collection.js?v=load16';
-import {drawFrogFrame} from './frog-emote.js?v=load16';
-import {BattleEmotes} from './battle-emotes.js?v=load16';
-import {profile} from './profile.js?v=load16';
-import {playSfx} from './sound.js?v=load16';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=load16';
-import './rules.js?v=load16';
-import './ludo.js?v=load16';
+import {chooseBotMove} from './bot-collection.js?v=cleanup19';
+import {drawFrogFrame} from './frog-emote.js?v=cleanup19';
+import {BattleEmotes} from './battle-emotes.js?v=cleanup19';
+import {profile} from './profile.js?v=cleanup19';
+import {playSfx,stopSfx} from './sound.js?v=cleanup19';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=cleanup19';
+import './rules.js?v=cleanup19';
+import './ludo.js?v=cleanup19';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};
@@ -180,6 +180,7 @@ export class CollectionView {
  }
  reset(){
   this.emotes.clear();
+  stopSfx();
   this.botDue=0;
   this.rules=this.mode==='ludo'?window.createLudo(this.count):window.ClassicRules[this.mode]();
   this.selected=null;this.last=null;this.lastDice=0;this.diceAt=-Infinity;
@@ -227,5 +228,5 @@ export class CollectionView {
  }
  releaseEmote(){this.emotes.release();this.emotePressed=false;}
  cancelEmote(){this.emotes.cancel();this.emotePressed=false;}
- dispose(){this.emotes.dispose();}
+ dispose(){this.emotes.dispose();stopSfx();}
 }
