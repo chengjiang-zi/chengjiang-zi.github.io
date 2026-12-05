@@ -1,12 +1,12 @@
-import {chooseBotMove} from './bot-collection.js?v=ui28';
-import {drawFrogFrame} from './frog-emote.js?v=ui28';
-import {BattleEmotes} from './battle-emotes.js?v=ui28';
-import {profile} from './profile.js?v=ui28';
-import {playSfx,stopSfx} from './sound.js?v=ui28';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=ui28';
-import './rules.js?v=ui28';
-import './ludo.js?v=ui28';
-import {C,sticker,dot,t,chip,ticket,matchHeader,backBtn,laughBtn} from './ui.js?v=ui28';
+import {chooseBotMove} from './bot-collection.js?v=ui29';
+import {drawFrogFrame} from './frog-emote.js?v=ui29';
+import {BattleEmotes} from './battle-emotes.js?v=ui29';
+import {profile} from './profile.js?v=ui29';
+import {playSfx,stopSfx} from './sound.js?v=ui29';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=ui29';
+import './rules.js?v=ui29';
+import './ludo.js?v=ui29';
+import {C,sticker,dot,t,chip,ticket,matchHeader,backBtn,laughBtn} from './ui.js?v=ui29';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};
@@ -21,7 +21,7 @@ export class CollectionView {
   this.mode=mode;this.bot=bot;this.botDue=0;this.count=mode==='ludo'?count:2;this.images=images;
   this.opponent=opponent;
   this.rules=mode==='ludo'?window.createLudo(count):window.ClassicRules[mode]();
-  this.selected=null;this.last=null;this.lastDice=0;this.diceAt=-Infinity;this.online=online;this.request=null;this.rematchRequest=null;this.rematchWaiting=()=>false;
+  this.selected=null;this.last=null;this.lastAt=-Infinity;this.lastDice=0;this.diceAt=-Infinity;this.online=online;this.request=null;this.rematchRequest=null;this.rematchWaiting=()=>false;
   this.appearances={};this.loadAppearance=()=>{};this.ownSeat=()=>this.bot?1:this.rules.turn;this.emoteSend=null;this.emotePressed=false;
   this.emotes=new BattleEmotes((seat,start,extended)=>{
    if(this.online&&this.emoteSend)this.emoteSend(start,extended);
@@ -32,7 +32,7 @@ export class CollectionView {
   this.updateBot(now);
   matchHeader(ctx,this.images,this.mode,names[this.mode],this.bot?'人机对战':this.online?'联机对战':'同屏对战');
   this.roster(ctx);
-  if(this.mode==='go')this.go(ctx);
+  if(this.mode==='go')this.go(ctx,now);
   else if(this.mode==='xiangqi')this.xiangqi(ctx);
   else this.ludo(ctx,now);
   backBtn(ctx,22,1100,178,62);
@@ -77,22 +77,29 @@ export class CollectionView {
   }
  }
  board(ctx){const theme=boardTheme(profile.board);sticker(ctx,13,247,694,696,22,theme[4],{lift:7,lw:3});ctx.fillStyle=theme[2];ctx.fillRect(24,258,672,674);ctx.strokeStyle=theme[3];ctx.lineWidth=3;ctx.strokeRect(24,258,672,674);}
- go(ctx){
-  this.board(ctx);ctx.strokeStyle='#5b432d';ctx.lineWidth=1.3;
+ go(ctx,now){
+  const ink=boardTheme(profile.board)[5];
+  this.board(ctx);ctx.strokeStyle=ink;ctx.lineWidth=1.3;
   for(let i=0;i<19;i++){line(ctx,43+i*35.2,277,43+i*35.2,910.6);line(ctx,43,277+i*35.2,676.6,277+i*35.2);}
-  for(const y of [3,9,15])for(const x of [3,9,15])circle(ctx,43+x*35.2,277+y*35.2,3.2,'#5b432d');
+  for(const y of [3,9,15])for(const x of [3,9,15])circle(ctx,43+x*35.2,277+y*35.2,3.2,ink);
   this.rules.cells.forEach((side,i)=>{if(side)drawStone(ctx,this.images,43+(i%19)*35.2,277+Math.floor(i/19)*35.2,side,this.appearances[side]?.stone||profile.stone,15.4);});
-  if(this.last!==null){ctx.strokeStyle='#d7654c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(43+(this.last%19)*35.2,277+Math.floor(this.last/19)*35.2,5,0,Math.PI*2);ctx.stroke();}
+  if(this.last!==null){
+   const x=43+(this.last%19)*35.2,y=277+Math.floor(this.last/19)*35.2;
+   ctx.strokeStyle='#d7654c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();
+   const elapsed=now-this.lastAt;
+   if(profile.motion&&elapsed>=0&&elapsed<400){const f=elapsed/400;ctx.save();ctx.globalAlpha=1-f;ctx.strokeStyle='#fbd166';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(x,y,17+12*f,0,Math.PI*2);ctx.stroke();ctx.restore();}
+  }
  }
  xiangqi(ctx){
-  this.board(ctx);ctx.strokeStyle='#5b432d';ctx.lineWidth=2;
+  const ink=boardTheme(profile.board)[5];
+  this.board(ctx);ctx.strokeStyle=ink;ctx.lineWidth=2;
   for(let y=0;y<10;y++)line(ctx,52,285+y*67,668,285+y*67);
   for(let x=0;x<9;x++){
    line(ctx,52+x*77,285,52+x*77,x===0||x===8?888:553);
    if(x!==0&&x!==8)line(ctx,52+x*77,620,52+x*77,888);
   }
   for(const y of [0,7]){line(ctx,283,285+y*67,437,285+(y+2)*67);line(ctx,437,285+y*67,283,285+(y+2)*67);}
-  label(ctx,'楚 河',200,600,30,'#5b432d',true);label(ctx,'漢 界',520,600,30,'#5b432d',true);
+  label(ctx,'楚 河',200,600,30,ink,true);label(ctx,'漢 界',520,600,30,ink,true);
   if(this.selected!==null){
    const flip=this.online&&this.ownSeat()===2;
    for(let i=0;i<90;i++)if(this.rules.canMove(this.selected,i,this.rules.turn)){
@@ -186,7 +193,7 @@ export class CollectionView {
   stopSfx();
   this.botDue=0;
   this.rules=this.mode==='ludo'?window.createLudo(this.count):window.ClassicRules[this.mode]();
-  this.selected=null;this.last=null;this.lastDice=0;this.diceAt=-Infinity;
+  this.selected=null;this.last=null;this.lastAt=-Infinity;this.lastDice=0;this.diceAt=-Infinity;
  }
  setRoster(roster){
   this.appearances=roster;
@@ -204,7 +211,7 @@ export class CollectionView {
   if(!action||typeof action!=='object')return false;
   let result=false;
   if(this.mode==='go'&&action.type==='place'&&Number.isInteger(action.cell)){
-   result=this.rules.act({cell:action.cell});if(result)this.last=action.cell;
+   result=this.rules.act({cell:action.cell});if(result){this.last=action.cell;this.lastAt=performance.now();}
   }else if(this.mode==='go'&&action.type==='pass'){result=this.rules.act({pass:true});if(result)this.last=null;}
   else if(this.mode==='xiangqi'&&action.type==='move'&&Number.isInteger(action.from)&&Number.isInteger(action.cell)){
    result=this.rules.act({from:action.from,cell:action.cell});

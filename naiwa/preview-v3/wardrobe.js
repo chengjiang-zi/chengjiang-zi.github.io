@@ -1,7 +1,7 @@
-import {profile,saveProfile} from './profile.js?v=ui28';
-import {skinNames,stoneNames,familyNames,themes,portrait,drawStone,boardTheme} from './appearance.js?v=ui28';
-import {playMusic} from './sound.js?v=ui28';
-import {C,rr,sticker,dot,t,chip,ghost,ticket} from './ui.js?v=ui28';
+import {profile,saveProfile} from './profile.js?v=ui29';
+import {skinNames,stoneNames,familyNames,themes,portrait,drawStone,boardTheme} from './appearance.js?v=ui29';
+import {playMusic} from './sound.js?v=ui29';
+import {C,rr,sticker,dot,t,chip,ghost,ticket} from './ui.js?v=ui29';
 function pick(ctx,x,y,w,h,on,fill=C.honey,r=18){
  if(on)sticker(ctx,x,y-4,w,h,r,fill,{lift:4});
  else sticker(ctx,x,y,w,h,r,C.paper,{lift:0,edge:C.line,lw:2});
