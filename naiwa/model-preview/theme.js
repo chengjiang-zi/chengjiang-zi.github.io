@@ -6,7 +6,7 @@
   clip.id='laugh-original-clip';clip.muted=true;clip.playsInline=true;clip.setAttribute('playsinline','');clip.preload='none';clip.hidden=true;
   document.body.appendChild(clip);
   let clipRequested=false;
-  // This optional, full-resolution clip is requested only after the player starts.
+  // Fetch the optional video on first use.
   window.loadLaughClip=function(){if(clipRequested)return;clipRequested=true;clip.src='model-preview/laugh-original.mp4';clip.preload='auto';clip.load();};
   function showClip(){
     if(!clipRequested || clip.readyState<2 || button.getAttribute('aria-pressed')!=='true')return;
@@ -42,6 +42,7 @@
   function toggleLaugh() {
     if (button.getAttribute("aria-pressed")==="true") { stop(); return; }
     button.textContent="停下"; button.setAttribute("aria-pressed","true");
+    window.loadLaughClip();
     sound.currentTime = 0;
     showClip();
     sound.play().catch(error => { if (error.name !== "AbortError") stop(); });

@@ -28,7 +28,7 @@ function openMilkMenu(score, best, play) {
   field('p').textContent = finished ? '本机最佳 '+Math.max(best || 0, score)+' 分' : '按住蓄力，松手跳跃。';
   if(target !== null) field('p').textContent += '　好友成绩 '+target+' 分';
   field('.play').textContent = finished ? '再跳一局' : '开始跳跃';
-  field('.play').onclick = () => { milkPanel.hidden = true; if(!finished && window.loadLaughClip)window.loadLaughClip(); play(); };
+  field('.play').onclick = () => { milkPanel.hidden = true; play(); };
   field('.share').hidden = !finished;
   field('small').textContent = '';
   field('.share').onclick = () => {
