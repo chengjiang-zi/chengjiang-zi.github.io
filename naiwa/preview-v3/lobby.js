@@ -3,7 +3,7 @@ import {portrait} from './appearance.js?v=rematch4';
 import {SettingsView} from './settings-view.js?v=rematch4';
 import {profile} from './profile.js?v=rematch4';
 import {playMusic,unlockAudio,configureSfx} from './sound.js?v=rematch4';
-import {OnlineMatch} from './online-match.js?v=rematch4';
+import {OnlineMatch} from './online-match.js?v=disconnect6';
 import {CollectionView} from './collection-view.js?v=parity5';
 import {GomokuView} from './gomoku-view.js?v=parity5';
 import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=rematch4';
@@ -81,14 +81,19 @@ function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff8ed';ctx.fillRect(0,0,w,h);
   ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
   playMusic(match&&(!network||network.started)?'battle':'menu');
-  if(matchSettings){matchSettings.draw(ctx);scheduleNextFrame();return;}
+  if(matchSettings&&(!network||network.started)){matchSettings.draw(ctx);scheduleNextFrame();return;}
   if(network&&!network.started){
     image('icon',28,34,76,76);text('奶棋',122,85,42);
     circle(360,342,132,'#e4ebdc');circle(360,342,92,'#fff9e7');
-    const phase=performance.now()/500;
-    ctx.strokeStyle='#527363';ctx.lineWidth=7;ctx.beginPath();ctx.arc(360,342,75,phase,phase+Math.PI*1.35);ctx.stroke();
+    if(network.failed){
+      text('!',360,380,92,'#b96b48','center');
+    }else{
+      const phase=performance.now()/500;
+      ctx.strokeStyle='#527363';ctx.lineWidth=7;ctx.beginPath();ctx.arc(360,342,75,phase,phase+Math.PI*1.35);ctx.stroke();
+    }
     text(network.message,360,650,28,'#352b1f','center');
-    text('同一 Wi-Fi 即可对战',360,850,24,'#766044','center');
+    text('双方需连接同一 Wi-Fi，且允许设备互访',360,810,22,'#766044','center');
+    text('匹配服务需要互联网连接',360,850,22,'#766044','center');
     box(250,1010,220,68,'#fff1d1',14,'#d4b475');text('返回大厅',360,1055,26,'#352b1f','center');
     scheduleNextFrame();return;
   }
@@ -189,12 +194,12 @@ canvas.addEventListener('pointermove',e=>{
 canvas.addEventListener('pointerup',e=>{
   if(!down||down.id!==e.pointerId)return;
   const p=point(e),dx=p.x-down.x,dy=p.y-down.y;
-  if(matchSettings){
-    if(Math.hypot(dx,dy)<20&&matchSettings.click(p.x,p.y)==='close'){matchSettings.dispose();matchSettings=null;}
+  if(network&&!network.started){
+    if(p.y>=1010&&p.y<=1078){network.close();network=null;match.dispose();match=null;if(matchSettings){matchSettings.dispose();matchSettings=null;}}
     down=null;return;
   }
-  if(network&&!network.started){
-    if(p.y>=1010&&p.y<=1078){network.close();network=null;match.dispose();match=null;}
+  if(matchSettings){
+    if(Math.hypot(dx,dy)<20&&matchSettings.click(p.x,p.y)==='close'){matchSettings.dispose();matchSettings=null;}
     down=null;return;
   }
   if(match){

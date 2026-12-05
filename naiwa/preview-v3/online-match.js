@@ -18,9 +18,11 @@ export class OnlineMatch {
     this.started=false;
     this.waiting=false;
     this.closed=false;
+    this.failed=false;
     this.message=room?(room.create?'房间码 '+room.code+' · 等待加入':'正在加入房间 '+room.code+'…'):'正在寻找附近的棋手…';
     this.timer=null;
     if(typeof RTCPeerConnection!=='function'){
+      this.failed=true;
       this.message='当前浏览器不支持联机，请使用系统浏览器';
       return;
     }
@@ -55,6 +57,7 @@ export class OnlineMatch {
   }
   fail(message) {
     this.message=message;
+    this.failed=true;
     this.started=false;
     this.waiting=false;
     clearInterval(this.timer);

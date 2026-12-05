@@ -1,6 +1,6 @@
 (function () {
   const button = document.getElementById("laugh");
-  const sound = new Audio("model-preview/laugh.wav");
+  const sound = new Audio("model-preview/laugh-full.mp3");
   // Capture the browser clock before the game installs its timestamp-free frame queue.
   const requestLaughFrame = window.requestAnimationFrame.bind(window);
   const cancelLaughFrame = window.cancelAnimationFrame.bind(window);
@@ -219,15 +219,27 @@ window.bindChargeSounds = function(intro, loop) {
   const normal = [intro.src, loop.src];
   const originalPlay = intro.play.bind(intro);
   const originalStop = intro.stop.bind(intro);
-  let enabled = false, chargeTimer;
+  let enabled = false, chargeTimer, pendingSeek;
   function endCharge() {
     clearInterval(chargeTimer);
     chargeTimer = undefined;
+    if (pendingSeek) intro.removeEventListener('loadedmetadata', pendingSeek);
+    pendingSeek = undefined;
   }
   intro.stop = function() { endCharge(); return originalStop(); };
   intro.play = function() {
     endCharge();
     if (enabled) {
+      // The original recording lasts about 16.5 s after its silent lead-in.
+      // Pick a fresh starting point for each charge instead of repeating its opening.
+      const position = Math.random();
+      const seek = () => {
+        pendingSeek = undefined;
+        const length = Number.isFinite(intro.duration) ? intro.duration : 16.5;
+        try { intro.currentTime = position * Math.max(0, length - 0.5); } catch (_) {}
+      };
+      if (intro.readyState >= 1) seek();
+      else { pendingSeek = seek; intro.addEventListener('loadedmetadata', seek, {once:true}); }
       // One roll per press: ordinary laugh 2/3 of the time, surprise 1/3.
       const surprise = Math.random() < 1 / 3;
       const kind = surprise ? Math.floor(Math.random() * 4) : -1;
@@ -255,7 +267,7 @@ window.bindChargeSounds = function(intro, loop) {
     [intro,loop].forEach((audio,index) => {
       audio.stop();
       audio.preload = 'auto';
-      audio.src = enabled ? 'model-preview/laugh-charge.mp3' : normal[index];
+      audio.src = enabled ? 'model-preview/laugh-charge-full.mp3' : normal[index];
       audio.load();
     });
     intro.loop = enabled;
