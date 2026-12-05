@@ -34,9 +34,11 @@
   }
   function mouseTouch(type, e) {
     if (e.pointerType !== 'mouse') return;
-    const point = new Touch({identifier: 1, target: canvas, clientX: e.clientX, clientY: e.clientY, pageX: e.pageX, pageY: e.pageY});
-    const end = type === 'touchend' || type === 'touchcancel';
-    canvas.dispatchEvent(new TouchEvent(type, {bubbles:true, cancelable:true, touches:end ? [] : [point], targetTouches:end ? [] : [point], changedTouches:[point]}));
+    try {
+      const point = new Touch({identifier: 1, target: canvas, clientX: e.clientX, clientY: e.clientY, pageX: e.pageX, pageY: e.pageY});
+      const end = type === 'touchend' || type === 'touchcancel';
+      canvas.dispatchEvent(new TouchEvent(type, {bubbles:true, cancelable:true, touches:end ? [] : [point], targetTouches:end ? [] : [point], changedTouches:[point]}));
+    } catch (_) { /* WX listeners were already notified by emit(). */ }
   }
   canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); emit('start',e); mouseTouch('touchstart',e); });
   canvas.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') { emit('move',e); mouseTouch('touchmove',e); } });

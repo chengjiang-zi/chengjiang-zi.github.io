@@ -8,7 +8,17 @@
   sound.preload = "auto";
   sound.load();
   sound.addEventListener("ended",stop);
-  let avatar, frame;
+  let avatar, character, frame, idleFrame;
+  function idle(now) {
+    if (avatar && character && button.getAttribute("aria-pressed") !== "true") {
+      if (character.status === "stop") {
+        const t = now / 1000, phase = t % 12;
+        if (phase < 6) { const breath = Math.sin(t * 2.2); avatar.rotation.x = .025 * breath; avatar.rotation.z = 0; avatar.rotation.y = 0; avatar.scale.set(1 + .012 * breath, 1 - .018 * breath, 1 + .012 * breath); }
+        else { const sway = Math.sin((phase - 6) * 1.5); avatar.rotation.x = 0; avatar.rotation.z = .055 * sway; avatar.rotation.y = .12 * sway; avatar.scale.set(1, 1, 1); }
+      } else { avatar.rotation.set(0, 0, 0); avatar.scale.set(1, 1, 1); }
+    }
+    idleFrame = requestLaughFrame(idle);
+  }
   function stop() {
     cancelLaughFrame(frame);
     sound.pause();
@@ -16,7 +26,7 @@
     button.textContent = "大笑";
     button.setAttribute("aria-pressed","false");
   }
-  window.bindLaughAvatar = function (mesh) { stop(); avatar = mesh; button.disabled = false; };
+  window.bindLaughAvatar = function (mesh, owner) { stop(); avatar = mesh; character = owner; button.disabled = false; if (!idleFrame) idleFrame = requestLaughFrame(idle); };
   function toggleLaugh() {
     if (button.getAttribute("aria-pressed")==="true") { stop(); return; }
     button.textContent="停下"; button.setAttribute("aria-pressed","true");
@@ -241,8 +251,8 @@ window.bindChargeSounds = function(intro, loop) {
       };
       if (intro.readyState >= 1) seek();
       else { pendingSeek = seek; intro.addEventListener('loadedmetadata', seek, {once:true}); }
-      // One roll per press: ordinary laugh 2/3 of the time, surprise 1/3.
-      const surprise = Math.random() < 1 / 3;
+      // One roll per press: surprise variations occur about 2/3 of the time.
+      const surprise = Math.random() < 2 / 3;
       const kind = surprise ? Math.floor(Math.random() * 4) : -1;
       const rate = kind === 0 ? 0.5 : kind === 1 ? 2 : kind === 2 ? 0.75 : kind === 3 ? 1.3 : 1;
       const speedOnly = kind >= 2;

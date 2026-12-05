@@ -11272,17 +11272,13 @@ define("game.js", function (require, module, exports) {
                     var n = new r.Mesh(new r.TextGeometry(t, {font: a.default, size: 1, height: .1}), this.material);
                     this.obj.add(n), "center" == i.textAlign && (n.position.x = 1.1 * t.length / -2)
                 } else {
-                    this.scores = [], this.plus = new r.Mesh(new r.TextGeometry("+", {
-                        font: a.default,
-                        size: 3,
-                        height: .1
-                    }), this.material);
+                    this.scores = [];
+                    this.material.color.setHex(16777215);
+                    this.material.map = window.milkDigits.texture(r);
+                    this.material.alphaTest = .01;
+                    this.plus = new r.Mesh(window.milkDigits.geometry(r, 10), this.material);
                     for (var o = this.options.sumScore ? 5 : 2, s = 0; s < 10; ++s) {
-                        for (var h = [], l = new r.TextGeometry(s, {
-                            font: a.default,
-                            size: 3,
-                            height: .1
-                        }), c = 0; c < o; ++c) {
+                        for (var h = [], l = window.milkDigits.geometry(r, s), c = 0; c < o; ++c) {
                             var u = new r.Mesh(l, this.material);
                             u.using = !1, h.push(u)
                         }
@@ -12200,7 +12196,7 @@ define("game.js", function (require, module, exports) {
                         mesh.castShadow = true;
                         avatar.add(mesh);
                     });
-                    character.body.add(avatar); window.bindLaughAvatar(avatar);
+                    character.body.add(avatar); window.bindLaughAvatar(avatar, character);
                 })(this), this.bottle.position.y = o.BOTTLE.bodyHeight / 2 - .25, this.obj.add(this.bottle), this.status = "stop", this.scale = 1, this.double = 1, this.velocity = {}, this.flyingTime = 0, this.direction = "straight", this.jumpStatus = "init", this.particles = [];
                 for (var l = new r.MeshBasicMaterial({
                     map: o.loader.load("res/white.png"),
@@ -14322,7 +14318,7 @@ define("game.js", function (require, module, exports) {
                     fillStyle: 2434341,
                     sumScore: !0,
                     opacity: .8
-                }), this.scoreText.obj.position.set(0, 21, -10), this.scoreText.obj.updateMatrix(), this.scoreText.obj.matrixAutoUpdate = !1, this.camera.add(this.scoreText.obj), this.quickText = new a.default("好快！", {
+                }), this.scoreText.obj.position.set(0, 21, -10), this.scoreText.obj.scale.set(1.35, 1.35, 1), this.scoreText.obj.updateMatrix(), this.scoreText.obj.matrixAutoUpdate = !1, this.camera.add(this.scoreText.obj), this.quickText = new a.default("好快！", {
                     fillStyle: 2434341,
                     chinese: !0
                 }), this.quickText.obj.position.set(-13, 18, -10), this.quickText.obj.updateMatrix(), this.quickText.obj.matrixAutoUpdate = !1, this.quickText.obj.visible = !1, this.perfectText = new a.default("很好！", {
