@@ -31,7 +31,7 @@ export class OnlineMatch {
       this.message='当前浏览器不支持联机，请使用系统浏览器';
       return;
     }
-    window.peerReady.then(()=>{
+    window.loadPeer().then(()=>{
       if(this.closed)return;
       this.timer=setInterval(()=>this.poll(),60);
       return room

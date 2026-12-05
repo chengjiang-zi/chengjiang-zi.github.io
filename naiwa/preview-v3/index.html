@@ -35,15 +35,23 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 </div>
 <canvas id="lobby"   aria-label="奶棋大厅"></canvas>
 <script>
-window.peerReady = new Promise(function(resolve,reject) {
- var script=document.createElement('script');script.src='peerjs.min.js';
- script.onload=resolve;script.onerror=function(){reject(new Error('无法加载联机组件'))};
- document.head.appendChild(script);
-});
-window.peerReady.catch(function(){});
+window.loadPeer = (function(){
+ var pending=null;
+ return function(){
+  if(window.Peer)return Promise.resolve();
+  if(pending)return pending;
+  pending=new Promise(function(resolve,reject){
+   var script=document.createElement('script');script.src='peerjs.min.js';
+   script.onload=resolve;
+   script.onerror=function(){script.remove();pending=null;reject(new Error('无法加载联机组件'))};
+   document.head.appendChild(script);
+  });
+  return pending;
+ };
+})();
 </script>
 <script src="matchmaking.js?v=load16"></script>
-<script type="module" src="lobby.js?v=load16"></script>
+<script type="module" src="lobby.js?v=peer17"></script>
 </body>
 </html>
 
