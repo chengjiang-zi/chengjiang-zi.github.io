@@ -1,13 +1,14 @@
-import {Wardrobe} from './wardrobe.js?v=bots21';
-import {portrait} from './appearance.js?v=bots21';
-import {SettingsView} from './settings-view.js?v=bots21';
-import {profile,saveProfile} from './profile.js?v=bots21';
-import {opponentFor} from './opponents.js?v=bots21';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=bots21';
-import {OnlineMatch} from './online-match.js?v=bots21';
-import {CollectionView} from './collection-view.js?v=bots21';
-import {GomokuView} from './gomoku-view.js?v=bots21';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=bots21';
+import {Wardrobe} from './wardrobe.js?v=ui22';
+import {portrait} from './appearance.js?v=ui22';
+import {SettingsView} from './settings-view.js?v=ui22';
+import {profile,saveProfile} from './profile.js?v=ui22';
+import {opponentFor} from './opponents.js?v=ui22';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui22';
+import {OnlineMatch} from './online-match.js?v=ui22';
+import {CollectionView} from './collection-view.js?v=ui22';
+import {GomokuView} from './gomoku-view.js?v=ui22';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui22';
+import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui22';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -29,7 +30,9 @@ let matchSettings = null;
 const names = ['五子棋', '围棋', '象棋', '飞行棋'];
 const details = ['连成五子即获胜', '围地 · 提子 · 数子计分', '楚河汉界 · 将帅对弈', '骰子竞速 · 二至四人'];
 const icons = ['gomoku', 'go', 'xiangqi', 'ludo'];
-const colors = ['#f1d5a0', '#b2cec6', '#e7bcb0', '#c2d4e8'];
+const colors = ['#f7d58a', '#a9d6c3', '#f3b4a6', '#a9cdec'];
+const navImages=[0,1,2].map(i=>{const im=new Image();im.src='assets/nav_'+i+'.svg';return im;});
+const D=(x,y,r,c,o)=>dot(ctx,x,y,r,c,o);
 const images = {};
 const assetProgress={total:0,settled:0,failed:0};
 const allImages=['icon','laugh',...icons,...Array.from({length:17},(_,i)=>'family_'+String(i).padStart(2,'0')),'grain','mascot','laugh_red','laugh_blue','laugh_gold','laugh_green'];
@@ -55,7 +58,7 @@ function box(x,y,w,h,color,r=16,stroke=null){
 function text(value,x,y,size,color='#352b1f',align='left'){
   ctx.font=size+'px Milk, sans-serif';ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(value,x,y);
 }
-function image(name,x,y,w,h){const im=images[name];if(im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w,h);}
+function image(name,x,y,w,h){const im=images[name];if(!im)return;if(im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w,h);}
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
 function scheduleNextFrame(){
   drawAssetProgress();
@@ -67,11 +70,10 @@ function drawAssetProgress(){
   if(!assetProgress.total||assetProgress.settled>=assetProgress.total)return;
   const progress=assetProgress.settled/assetProgress.total;
   ctx.save();
-  ctx.fillStyle='#e8dcc0';ctx.fillRect(0,0,720,9);
-  ctx.fillStyle='#527363';ctx.fillRect(0,0,720*progress,9);
-  ctx.fillStyle='#fff8ed';ctx.fillRect(390,10,330,37);
+  ctx.fillStyle=C.line;ctx.fillRect(0,0,720,8);
+  ctx.fillStyle=C.matcha;ctx.fillRect(0,0,720*progress,8);
   ctx.font='19px Milk, sans-serif';ctx.textAlign='right';ctx.fillStyle='#527363';
-  ctx.fillText('图片资源加载中 '+assetProgress.settled+'/'+assetProgress.total,706,36);
+  ctx.fillText('资源加载中 '+assetProgress.settled+'/'+assetProgress.total,706,30);
   ctx.restore();
 }
 function draw(){
@@ -80,69 +82,116 @@ function draw(){
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   }
   scale=Math.min(w/720,h/1280);ox=(w-720*scale)/2;oy=(h-1280*scale)/2;
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff8ed';ctx.fillRect(0,0,w,h);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.cream;ctx.fillRect(0,0,w,h);
   ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
   playMusic(match&&(!network||network.started)?'battle':'menu');
   if(matchSettings&&(!network||network.started)){matchSettings.draw(ctx);scheduleNextFrame();return;}
   if(network&&!network.started){
-    image('icon',28,34,76,76);text('奶棋',122,85,42);
-    circle(360,342,132,'#e4ebdc');circle(360,342,92,'#fff9e7');
-    if(network.failed){
-      text('!',360,380,92,'#b96b48','center');
-    }else{
-      const phase=performance.now()/500;
-      ctx.strokeStyle='#527363';ctx.lineWidth=7;ctx.beginPath();ctx.arc(360,342,75,phase,phase+Math.PI*1.35);ctx.stroke();
+    paperBg(ctx);header();
+    const now=performance.now();
+    D(360,380,150,'#fbe3a8');D(360,380,112,C.paper,{lw:3});
+    if(network.failed){D(360,380,62,C.berry,{lw:3});text('!',360,408,80,C.milk,'center');}
+    else{
+      image('family_01',290,304,140,140);
+      for(let i=0;i<3;i++){const a=now/700+i*Math.PI*2/3;D(360+Math.cos(a)*150,380+Math.sin(a)*150,14,[C.honey,C.matcha,C.berry][i],{lw:2.5});}
     }
-    text(network.message,360,650,28,'#352b1f','center');
-    text('双方需连接同一 Wi-Fi，且允许设备互访',360,810,22,'#766044','center');
-    text('匹配服务需要互联网连接',360,850,22,'#766044','center');
-    box(250,1010,220,68,'#fff1d1',14,'#d4b475');text('返回大厅',360,1055,26,'#352b1f','center');
+    sticker(ctx,70,590,580,110,36,C.paper,{lift:6});
+    text(network.message,360,656,28,C.ink,'center');
+    chip(ctx,names[mode]+' · '+(mode===3?count:2)+' 人',360,760,C.mint,C.matchaDeep,20,'center');
+    text('双方需连接同一 Wi-Fi，且允许设备互访',360,830,21,C.soft,'center');
+    text('匹配服务需要互联网连接',360,866,21,C.soft,'center');
+    sticker(ctx,250,1010,220,64,32,C.paper,{lift:6});text('‹  返回大厅',360,1052,25,C.ink,'center');
     scheduleNextFrame();return;
   }
   if(match){
     match.draw(ctx,performance.now());
-    if(network&&network.started&&profile.network)text(network.latencyText(),520,63,19,'#527363','right');
+    if(network&&network.started&&profile.network)chip(ctx,network.latencyText(),540,54,'rgba(98,162,116,.18)',C.matchaDeep,16,'right');
     scheduleNextFrame();
     return;
   }
-  image('icon',28,34,76,76);text('奶棋',122,85,42);text('金币 ∞',690,84,22,'#8c5f2f','right');
+  paperBg(ctx);header();
   if(page===1)drawBattle();
   else if(page===2){ctx.save();ctx.translate(0,152);settings.draw(ctx);ctx.restore();}
   else {
     if(!images.family_04.getAttribute('src'))for(let i=4;i<17;i++)loadImage('family_'+String(i).padStart(2,'0'));
     loadImage('mascot');ctx.save();ctx.translate(0,152);wardrobe.draw(ctx);ctx.restore();
   }
-  for(let i=0;i<3;i++){
-    const x=20+i*227;box(x,1172,218,84,i===page?'#edd7a8':'#fff8ed',18);
-    text(['商店','对战','设置'][i],x+109,1225,26,'#352b1f','center');
-  }
+  drawDock();
   scheduleNextFrame();
 }
+function header(){
+  D(66,70,42,C.honey,{lift:5,lw:3});image('icon',34,38,64,64);
+  text('奶棋',124,82,44);text('奶娃棋社',126,110,17,C.soft);
+  sticker(ctx,548,46,144,50,25,C.paper,{lift:4});
+  D(574,71,15,C.honey,{lw:2.5});text('¥',574,78,17,C.ink,'center');
+  text('金币 ∞',676,80,22,'#8c5f2f','right');
+}
+function drawDock(){
+  sticker(ctx,16,1168,688,96,48,C.paper,{lift:7});
+  const labels=['商店','对战','设置'],tint=[C.berry,C.matcha,C.skyDeep];
+  for(let i=0;i<3;i++){
+    const x=20+i*227,cx=x+109,on=i===page,nav=navImages[i];
+    if(on)sticker(ctx,x+14,1180,190,72,36,tint[i],{lift:0,lw:3});
+    if(nav.complete&&nav.naturalWidth){ctx.save();if(!on)ctx.globalAlpha=.5;ctx.drawImage(nav,cx-62,1198,36,36);ctx.restore();}
+    text(labels[i],cx+16,1226,26,on?C.milk:C.soft,'center');
+  }
+}
 function drawBattle(){
-  ctx.save();ctx.translate(24,160);
-  circle(454,160,156,'#f9dd98');circle(454,160,125,'#f3c569');
-  const atlas=images.laugh;
-  if(atlas.complete&&atlas.naturalWidth)drawFrogFrame(ctx,atlas,frog.frame(),292,-11+(profile.motion?Math.sin(performance.now()/625)*3:0),324,324);
-  text('来下棋吧！',20,79,45);text('奶蛙今天也很开心',22,123,22,'#766044');
-  box(20,170,254,54,'#fff5d9',18,'#d6af68');text('长按 3 秒，笑到最后',36,204,20);
-  box(20,246,254,56,'#f4c85b',18,'#bb8e42');text('奶娃跳一跳  ›',147,282,23,'#352b1f','center');
+  const now=performance.now(),bob=profile.motion?Math.sin(now/625)*3:0,spin=profile.motion?now/6000:0;
+  // 主视觉：太阳 + 奶蛙（长按区 316–640 × 149–473）
+  D(478,318,160,'#fde7b0');D(478,318,126,C.honey,{lw:3});
+  ctx.save();ctx.strokeStyle='rgba(217,153,47,.55)';ctx.lineWidth=6;ctx.lineCap='round';
+  for(let i=0;i<12;i++){const a=i*Math.PI/6+spin;ctx.beginPath();ctx.moveTo(478+Math.cos(a)*170,318+Math.sin(a)*170);ctx.lineTo(478+Math.cos(a)*186,318+Math.sin(a)*186);ctx.stroke();}
   ctx.restore();
-  text('今天玩什么',28,548,34);text('已选 · '+names[mode],537,548,22,'#766044','center');
+  const atlas=images.laugh;
+  if(atlas.complete&&atlas.naturalWidth)drawFrogFrame(ctx,atlas,frog.frame(),316,149+bob,324,324);
+  text('来下棋吧！',36,226,48);
+  text('奶蛙今天也很开心',38,266,21,C.soft);
+  // 气泡提示，尾巴指向奶蛙
+  sticker(ctx,36,298,252,72,24,C.paper,{lift:4});
+  ctx.fillStyle=C.paper;ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(286,318);ctx.lineTo(314,330);ctx.lineTo(286,344);ctx.fill();ctx.stroke();
+  ctx.fillRect(282,320,6,22);
+  text('长按奶蛙 3 秒',58,330,21);text('笑到最后有彩蛋',58,356,17,C.soft);
+  ticket(ctx,44,406,254,56,C.honey);text('奶娃跳一跳',148,443,23,C.ink,'center');text('›',268,445,28,C.ink,'center');
+  // 棋种选择（574–716）
+  text('今天玩什么',30,546,32);chip(ctx,'已选 · '+names[mode],692,534,C.mint,C.matchaDeep,19,'right');
   for(let i=0;i<4;i++){
-    const x=28+i*168;circle(x+80,160+414+61,55,colors[i]);
-    image(icons[i],x+45,160+414+26,70,70);
-    if(i===mode){ctx.strokeStyle='#ad7432';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x+80,635,57,0,Math.PI*2);ctx.stroke();circle(x+127,594,13,'#4f7861');text('✓',x+127,601,21,'#fffdf0','center');}
-    text(names[i],x+80,714,23,'#352b1f','center');
+    const x=28+i*168,on=i===mode,y=on?574:580;
+    sticker(ctx,x,y,156,134,34,on?colors[i]:C.paper,{lift:on?6:0,lw:on?3:2,edge:on?C.ink:C.line});
+    D(x+78,y+54,40,on?'rgba(255,255,255,.6)':colors[i]);
+    image(icons[i],x+46,y+22,64,64);
+    text(names[i],x+78,y+118,23,on?C.ink:C.soft,'center');
+    if(on){D(x+144,y+10,15,C.matcha,{lw:3});ctx.strokeStyle=C.milk;ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+137,y+10);ctx.lineTo(x+142,y+15);ctx.lineTo(x+151,y+5);ctx.stroke();ctx.lineCap='butt';}
   }
   if(mode===3)for(const name of ['laugh_red','laugh_blue','laugh_gold','laugh_green'])loadImage(name);
-  text(details[mode],28,755,21,'#766044');
-  if(mode===3){box(550,723,142,50,'#fff0c9',20);text(count+' 人',621,756,24,'#352b1f','center');}
-  box(28,795,664,128,'#245b4c',30);box(28,787,664,126,'#427c65',30,'#a1bf91');
-  image('family_01',40,773,147,145);text('快速对战',198,841,37,'#fff8e5');text('寻找附近的棋手',200,881,20,'#f3dfb0');
-  circle(633,850,43,'#e4be62');ctx.fillStyle='#315a45';ctx.beginPath();ctx.moveTo(621,830);ctx.lineTo(621,870);ctx.lineTo(652,850);ctx.fill();
-  circle(145,1018,68,'#f4d591');image('family_02',84,956,122,122);text('人机练习',83,1121,30);
-  box(285,942,407,91,'#e6eed7',14);image('family_00',292,947,76,76);image('family_03',336,949,76,76);text('本地 '+(mode===3?count:2)+' 人',431,998,29,'#365345');text('›',670,1000,38,'#527363');
-  text('邀请好友   ›',330,1100,26,'#527363');
+  text(details[mode],30,756,21,C.soft);
+  if(mode===3){
+    sticker(ctx,550,724,142,48,24,C.paper,{lift:0,lw:2,edge:C.line});
+    for(let n=2;n<=4;n++){const cx=550+(n-2)*47.3+23.6;if(n===count)D(cx,748,20,C.berry,{lw:2.5});text(String(n),cx,756,21,n===count?C.milk:C.soft,'center');}
+    text('人数',538,756,19,C.soft,'right');
+  }
+  // 快速对战（787–923）
+  sticker(ctx,28,787,664,126,40,C.matcha,{lift:8,shadow:C.matchaDeep,edge:C.matchaDeep});
+  ctx.save();ctx.beginPath();ctx.roundRect(28,787,664,126,40);ctx.clip();
+  D(110,880,96,'rgba(255,255,255,.16)');D(560,770,80,'rgba(255,255,255,.1)');ctx.restore();
+  image('family_01',36,772,150,148);
+  text('快速对战',204,846,38,C.milk);text('自动寻找附近的棋手',206,884,19,'#e4f3dc');
+  D(626,850,40,C.honey,{lift:5,lw:3});ctx.fillStyle=C.ink;ctx.beginPath();ctx.moveTo(615,831);ctx.lineTo(615,869);ctx.lineTo(645,850);ctx.closePath();ctx.fill();
+  // 人机练习：高圆角块（x<260，942–1140）
+  sticker(ctx,28,944,232,190,48,'#fde3a6',{lift:6});
+  D(144,1012,56,C.paper);image('family_02',88,958,112,112);
+  text('人机练习',144,1098,28,C.ink,'center');text('和电脑过招',144,1123,16,C.soft,'center');
+  // 本地对战：横条（942–1033）
+  sticker(ctx,285,944,407,86,26,C.mint,{lift:6});
+  image('family_00',294,950,72,72);image('family_03',340,952,72,72);
+  text('本地 '+(mode===3?count:2)+' 人',428,994,28,C.matchaDeep);text('同屏轮流下',430,1018,16,C.soft);
+  D(656,987,20,C.paper,{lw:2.5});text('›',657,997,28,C.matchaDeep,'center');
+  // 邀请好友：虚线幽灵按钮（1049–1130）
+  ghost(ctx,285,1056,407,72,36);
+  ctx.strokeStyle=C.matchaDeep;ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.roundRect(318,1083,24,16,8);ctx.stroke();ctx.beginPath();ctx.roundRect(334,1083,24,16,8);ctx.stroke();ctx.lineCap='butt';
+  text('邀请好友',376,1101,26,C.matchaDeep);text('房间码 ›',672,1100,18,C.soft,'right');
 }
 function beginOnline(room=null){
   frog.stop();
@@ -240,7 +289,7 @@ canvas.addEventListener('pointerup',e=>{
     else if(page===0&&p.y<1172)wardrobe.click(p.x,p.y-152);
     else if(p.y>=1172)page=Math.max(0,Math.min(2,Math.floor((p.x-20)/227)));
     else if(page===1&&p.y>=574&&p.y<=716)mode=Math.max(0,Math.min(3,Math.floor((p.x-28)/168)));
-    else if(page===1&&mode===3&&p.x>=550&&p.y>=723&&p.y<=773)count=count===4?2:count+1;
+    else if(page===1&&mode===3&&p.x>=550&&p.y>=723&&p.y<=773)count=Math.max(2,Math.min(4,2+Math.floor((p.x-550)/47.3)));
     else if(page===1&&p.x<298&&p.y>=406&&p.y<=462)location.href='../';
     else if(page===1&&p.x>=28&&p.x<=692&&p.y>=787&&p.y<=923)beginOnline();
     else if(page===1&&p.x>=285&&p.x<=692&&p.y>=1049&&p.y<=1130)openRoom();

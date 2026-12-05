@@ -1,5 +1,6 @@
-import {profile,saveProfile,setVolume,resetAudio} from './profile.js?v=bots21';
-import {updateAudio,configureSfx} from './sound.js?v=bots21';
+import {profile,saveProfile,setVolume,resetAudio} from './profile.js?v=ui22';
+import {updateAudio,configureSfx} from './sound.js?v=ui22';
+import {C,rr,sticker,dot,t,chip,ticket,ghost,paperBg} from './ui.js?v=ui22';
 function box(ctx,x,y,w,h,fill,edge='#dfd2ba',r=20){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=1;ctx.stroke();
 }
@@ -9,32 +10,38 @@ function text(ctx,t,x,y,n=25,color='#352b1f'){
 export class SettingsView {
  constructor(inMatch=false){this.inMatch=inMatch;this.preview=new Audio();this.preview.preload='none';this.preview.src='assets/laugh.mp3';this.lastVolume={master:1,music:.7,sfx:.8};}
  draw(ctx){
-  ctx.fillStyle='#fff8ed';ctx.fillRect(0,0,720,1280);
-  text(ctx,this.inMatch?'对局设置':'设置',36,72,42);
-  text(ctx,'即时生效 · 自动保存',36,115,20,'#766044');
-  box(ctx,24,134,672,430,'#fffdf5');text(ctx,'声音',58,186,30);
+  if(this.inMatch)paperBg(ctx);
+  t(ctx,this.inMatch?'对局设置':'设置',36,72,42);
+  chip(ctx,'即时生效 · 自动保存',36,104,C.mint,C.matchaDeep,17);
+  sticker(ctx,24,134,672,430,34,C.paper,{lift:6});
+  dot(ctx,66,178,16,C.honey,{lw:2.5});t(ctx,'声音',94,188,30);
+  const tints=[C.matcha,C.honeyDeep,C.berry];
   for(const [i,key] of ['master','music','sfx'].entries()){
    const y=218+i*64,v=profile[key];
-   text(ctx,['总音量','背景音乐','游戏音效'][i],58,y+30,23);
-   box(ctx,214,y+19,252,12,'#e8dcc0','#c9bfa7',6);
-   if(v>0)box(ctx,214,y+19,252*v,12,'#527363','#527363',6);
-   ctx.beginPath();ctx.arc(214+252*v,y+25,14,0,Math.PI*2);ctx.fillStyle='#527363';ctx.fill();
-   text(ctx,Math.round(v*100)+'%',476,y+30,22);
-   box(ctx,562,y-2,100,52,'#fff7df');text(ctx,v?'静音':'恢复',582,y+30,19);
+   t(ctx,['总音量','背景音乐','游戏音效'][i],58,y+32,23);
+   rr(ctx,214,y+17,252,16,8);ctx.fillStyle=C.line;ctx.fill();
+   if(v>0){rr(ctx,214,y+17,Math.max(16,252*v),16,8);ctx.fillStyle=tints[i];ctx.fill();}
+   dot(ctx,214+252*v,y+25,15,C.milk,{lw:3,lift:3});
+   t(ctx,Math.round(v*100)+'%',476,y+32,21,C.soft);
+   sticker(ctx,562,y,100,46,23,v?C.paper:C.berry,{lift:3,lw:2.5});
+   t(ctx,v?'静音':'恢复',612,y+31,19,v?C.ink:C.milk,'center');
   }
-  box(ctx,58,414,604,60,'#fffdf6');text(ctx,'输出设备 · 跟随系统',76,452,23);
-  box(ctx,58,488,296,58,'#f5dfaa');text(ctx,'试听大笑',140,525,23);
-  box(ctx,366,488,296,58,'#fffdf6');text(ctx,'恢复默认音量',420,525,23);
-  box(ctx,24,586,672,235,'#fffdf5');text(ctx,'画面与网络',58,636,30);
-  text(ctx,'动画与特效',58,694,25);this.toggle(ctx,656,profile.motion,'开启','关闭');
-  text(ctx,'联机延迟信息',58,772,25);this.toggle(ctx,734,profile.network,'显示','隐藏');
-  box(ctx,24,826,672,72,'#fffdf5');text(ctx,'制作组',58,872,22,'#766044');text(ctx,'温理AIGC社团奶娃部',210,872,26);
-  if(this.inMatch){box(ctx,118,904,484,76,'#427c65','#527363');text(ctx,'返回对局',311,954,25,'#fff9ea');}
+  rr(ctx,58,414,604,60,30);ctx.fillStyle=C.cream;ctx.fill();
+  t(ctx,'输出设备',84,452,22,C.soft);t(ctx,'跟随系统',636,452,22,C.ink,'right');
+  ticket(ctx,58,488,296,58,C.honey);t(ctx,'试听大笑',180,526,23,C.ink,'center');
+  ghost(ctx,366,488,296,58,29,C.soft);t(ctx,'恢复默认音量',514,526,22,C.soft,'center');
+  sticker(ctx,24,586,672,235,34,C.paper,{lift:6});
+  dot(ctx,66,628,16,C.sky,{lw:2.5});t(ctx,'画面与网络',94,638,30);
+  t(ctx,'动画与特效',58,694,25);this.toggle(ctx,656,profile.motion,'开启','关闭');
+  t(ctx,'联机延迟信息',58,772,25);this.toggle(ctx,734,profile.network,'显示','隐藏');
+  rr(ctx,24,836,672,56,28);ctx.fillStyle=C.mint;ctx.fill();
+  t(ctx,'制作组',52,872,20,C.matchaDeep);t(ctx,'温理AIGC社团奶娃部',672,872,24,C.matchaDeep,'right');
+  if(this.inMatch){sticker(ctx,118,904,484,76,38,C.matcha,{lift:7,edge:C.matchaDeep});t(ctx,'返回对局  ›',360,953,27,C.milk,'center');}
  }
  toggle(ctx,y,on,yes,no){
-  text(ctx,on?yes:no,448,y+36,22);
-  box(ctx,565,y+7,90,42,on?'#527363':'#d9d2c7',on?'#527363':'#d9d2c7',21);
-  ctx.beginPath();ctx.arc(on?633:587,y+28,16,0,Math.PI*2);ctx.fillStyle='#fffdf6';ctx.fill();
+  t(ctx,on?yes:no,548,y+36,21,on?C.matchaDeep:C.faint,'right');
+  sticker(ctx,565,y+7,90,42,21,on?C.matcha:C.line,{lift:0,lw:2.5,edge:on?C.matchaDeep:C.faint});
+  dot(ctx,on?633:587,y+28,15,C.milk,{lw:2.5,edge:on?C.matchaDeep:C.faint});
  }
  volumeAt(x,y){
   for(const [i,key] of ['master','music','sfx'].entries()){

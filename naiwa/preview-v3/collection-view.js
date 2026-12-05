@@ -1,11 +1,12 @@
-import {chooseBotMove} from './bot-collection.js?v=bots21';
-import {drawFrogFrame} from './frog-emote.js?v=bots21';
-import {BattleEmotes} from './battle-emotes.js?v=bots21';
-import {profile} from './profile.js?v=bots21';
-import {playSfx,stopSfx} from './sound.js?v=bots21';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=bots21';
-import './rules.js?v=bots21';
-import './ludo.js?v=bots21';
+import {chooseBotMove} from './bot-collection.js?v=ui22';
+import {drawFrogFrame} from './frog-emote.js?v=ui22';
+import {BattleEmotes} from './battle-emotes.js?v=ui22';
+import {profile} from './profile.js?v=ui22';
+import {playSfx,stopSfx} from './sound.js?v=ui22';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=ui22';
+import './rules.js?v=ui22';
+import './ludo.js?v=ui22';
+import {C,sticker,dot,t,chip,ticket,matchHeader,backBtn,laughBtn} from './ui.js?v=ui22';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};
@@ -29,17 +30,14 @@ export class CollectionView {
  }
  draw(ctx,now){
   this.updateBot(now);
-  ctx.fillStyle='#fff8ed';ctx.fillRect(0,0,720,1280);
-  const icon=this.images[this.mode];if(icon.complete&&icon.naturalWidth)ctx.drawImage(icon,24,22,60,60);
-  label(ctx,names[this.mode],96,66,33);box(ctx,550,20,145,65,'#fffdf5','#d8c7aa');label(ctx,'设置',590,62,25);ctx.strokeStyle='#d9c8a8';line(ctx,24,105,696,105);
+  matchHeader(ctx,this.images,this.mode,names[this.mode],this.bot?'人机对战':this.online?'联机对战':'同屏对战');
   this.roster(ctx);
   if(this.mode==='go')this.go(ctx);
   else if(this.mode==='xiangqi')this.xiangqi(ctx);
   else this.ludo(ctx,now);
-  box(ctx,22,1100,178,62,'#fff1d1','#d4b475');label(ctx,'返回大厅',52,1141,24);
-  if(this.mode==='go'&&!this.rules.winner){box(ctx,230,1100,180,62,'#e6eed7','#9bb594');label(ctx,'停一手',280,1141,24);}
-  box(ctx,530,this.mode==='ludo'?1016:962,156,68,'#f5dfaa','#c49b55');
-  label(ctx,'大笑表情',608,this.mode==='ludo'?1060:1006,22,'#352b1f',true);
+  backBtn(ctx,22,1100,178,62);
+  if(this.mode==='go'&&!this.rules.winner){sticker(ctx,230,1100,180,62,31,C.mint,{lift:5,edge:C.ink});t(ctx,'停一手',320,1141,24,C.matchaDeep,'center');}
+  laughBtn(ctx,this.images,530,this.mode==='ludo'?1016:962,156,68,this.emotePressed);
   const sideName=side=>this.mode==='ludo'?['红方','蓝方','黄方','绿方'][this.slot(side)]:this.mode==='xiangqi'?(side===1?'红方':'黑方'):(side===1?'黑棋':'白棋');
   let status=this.rules.winner
     ? (this.rules.winner===3&&this.mode!=='ludo'?'平局':sideName(this.rules.winner)+'获胜')
@@ -48,15 +46,15 @@ export class CollectionView {
   else if(this.bot&&!this.rules.winner)status+=this.rules.turn===1?' · 你的回合':' · 电脑思考中';
   else if(this.mode==='xiangqi'&&!this.rules.winner&&this.rules.inCheck(this.rules.turn))status+=' · 将军';
   else if(this.mode==='ludo'&&this.rules.dice&&!this.rules.winner)status+=' · 请选择飞机';
-  label(ctx,status,360,1080,21,'#766044',true);
-  if(this.rules.winner){box(ctx,245,1170,230,60,'#e6eed7','#9bb594');label(ctx,this.rematchWaiting()?'等待对手':'再来一局',295,1210,24);}
+  chip(ctx,status,360,1080,this.rules.winner?C.honey:C.paper,C.ink,19,'center');
+  if(this.rules.winner){const w=this.rematchWaiting();ticket(ctx,245,1170,230,60,w?C.paper:C.matcha);t(ctx,w?'等待对手':'再来一局',345,1210,24,w?C.soft:C.milk,'center');}
  }
  roster(ctx){
   for(let i=0;i<this.count;i++){
    const side=i+1,active=this.rules.turn===side&&!this.rules.winner;
    const w=this.mode==='ludo'?672/this.count:672;
    const x=this.mode==='ludo'?24+i*w:24,y=this.mode==='ludo'?123:side===(this.online?this.ownSeat():1)?944:120;
-   box(ctx,x,y,w-5,112,active?'#e5eddd':'#fffdf5',active?'#527363':'#dfd2ba');
+   sticker(ctx,x,y,w-5,112,24,active?C.mint:C.paper,{lift:active?6:4,edge:active?C.matchaDeep:C.ink,lw:active?3.5:2.5});
    const frame=this.emotes.frame(side);
    const own=this.online?this.ownSeat():1;
    const skin=this.appearances[side]?.skin||(side===own?profile.skin:'laugh');
@@ -70,15 +68,15 @@ export class CollectionView {
    }else portrait(ctx,this.images,frame?'laugh':skin,this.mode==='ludo'?x+w-76:x+8,y+6,this.mode==='ludo'?72:100,this.mode==='ludo'?72:100,frame);
    const tx=this.mode==='ludo'?x+14:x+122;
    const title=this.mode==='ludo'?['红方','蓝方','黄方','绿方'][this.slot(side)]:this.mode==='xiangqi'?(side===1?'红方':'黑方'):(side===1?'黑棋':'白棋');
-   label(ctx,title+(this.bot?(side===1?' · 你':this.mode==='ludo'?'':' · '+(this.opponent?.name||'电脑')):this.online&&side===own?' · 你':''),tx+20,y+36,23);
-   if(this.bot&&this.mode==='ludo'&&side!==1)label(ctx,this.opponent?.name||'电脑',tx,y+60,16,'#527363');
+   t(ctx,title+(this.bot?(side===1?' · 你':this.mode==='ludo'?'':' · '+(this.opponent?.name||'电脑')):this.online&&side===own?' · 你':''),tx+20,y+36,23);
+   if(this.bot&&this.mode==='ludo'&&side!==1)t(ctx,this.opponent?.name||'电脑',tx,y+60,16,C.matchaDeep);
    let detail=active?'当前回合':'等待';
    if(this.mode==='go')detail='提子 '+this.rules.captures[i]+(active?' · 请落子':'');
    else if(this.mode==='ludo')detail=this.rules.pieces[i].filter(progress=>progress===57).length+' / 4';
-   label(ctx,detail,tx,y+84,21,'#766044');
+   chip(ctx,detail,tx,y+80,active?C.matcha:C.cream,active?C.milk:C.soft,17);
   }
  }
- board(ctx){const theme=boardTheme(profile.board);ctx.fillStyle=theme[4];ctx.fillRect(17,251,686,688);ctx.fillStyle=theme[2];ctx.fillRect(24,258,672,674);ctx.strokeStyle=theme[3];ctx.lineWidth=3;ctx.strokeRect(24,258,672,674);}
+ board(ctx){const theme=boardTheme(profile.board);sticker(ctx,13,247,694,696,22,theme[4],{lift:7,lw:3});ctx.fillStyle=theme[2];ctx.fillRect(24,258,672,674);ctx.strokeStyle=theme[3];ctx.lineWidth=3;ctx.strokeRect(24,258,672,674);}
  go(ctx){
   this.board(ctx);ctx.strokeStyle='#5b432d';ctx.lineWidth=1.3;
   for(let i=0;i<19;i++){line(ctx,43+i*35.2,277,43+i*35.2,910.6);line(ctx,43,277+i*35.2,676.6,277+i*35.2);}
@@ -141,12 +139,12 @@ export class CollectionView {
   const elapsed=Math.max(0,now-this.diceAt),animating=profile.motion&&elapsed<700;
   const spin=animating?Math.sin(elapsed*Math.PI/700)*7:0;
   ctx.save();ctx.translate(285,977);ctx.rotate(spin*.08);ctx.scale(1+Math.abs(spin)*.015,1+Math.abs(spin)*.015);
-  box(ctx,-28,-28,56,56,'#fffdf6','#806f54',10);
+  sticker(ctx,-28,-28,56,56,14,this.rules.dice?C.paper:C.honey,{lift:5,lw:3});
   const n=animating?Math.floor(elapsed*.018)%6+1:this.lastDice;const dots=[];
   if(n%2)dots.push([0,0]);if(n>=2)dots.push([-14,-14],[14,14]);if(n>=4)dots.push([-14,14],[14,-14]);if(n>=6)dots.push([-14,0],[14,0]);
   dots.forEach(([x,y])=>circle(ctx,x,y,4,'#263346'));
   ctx.restore();
-  label(ctx,'骰子',330,986,30,'#b78b2d');label(ctx,'6 起飞 · 同色跳跃',28,1031,20,'#766044');
+  t(ctx,'骰子',330,986,30,C.honeyDeep);t(ctx,'6 起飞 · 同色跳跃',28,1031,20,C.soft);
  }
  click(x,y){
   if(y>=1100&&y<=1162&&x<=200)return 'back';
