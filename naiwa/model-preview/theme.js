@@ -1,6 +1,6 @@
 (function () {
   const button = document.getElementById("laugh");
-  const sound = new Audio("model-preview/laugh-full.mp3");
+  const sound = new Audio("model-preview/laugh-button-ready.mp3");
   window.jumpAudio.register(sound);
   // Capture the browser clock before the game installs its timestamp-free frame queue.
   const requestLaughFrame = window.requestAnimationFrame.bind(window);
@@ -259,7 +259,7 @@ window.bindChargeSounds = function(intro, loop) {
       intro.preservesPitch = speedOnly;
       intro.mozPreservesPitch = speedOnly;
       intro.webkitPreservesPitch = speedOnly;
-      intro.volume = kind === 1 ? 0.65 : 1;
+      intro.volume = 1;
       const start = performance.now();
       const update = () => {
         const strength = Math.min((performance.now() - start) / 1800, 1);
@@ -278,7 +278,7 @@ window.bindChargeSounds = function(intro, loop) {
     [intro,loop].forEach((audio,index) => {
       audio.stop();
       audio.preload = 'auto';
-      audio.src = enabled ? 'model-preview/laugh-charge-full.mp3' : normal[index];
+      audio.src = enabled ? 'model-preview/laugh-charge-ready.mp3' : normal[index];
       audio.load();
     });
     intro.loop = enabled;

@@ -11275,7 +11275,7 @@ define("game.js", function (require, module, exports) {
                     this.scores = [];
                     this.material.color.setHex(16777215);
                     this.material.map = window.milkDigits.texture(r);
-                    this.material.alphaTest = .01;
+                    this.material.alphaTest = .08;
                     this.plus = new r.Mesh(window.milkDigits.geometry(r, 10), this.material);
                     for (var o = this.options.sumScore ? 5 : 2, s = 0; s < 10; ++s) {
                         for (var h = [], l = window.milkDigits.geometry(r, s), c = 0; c < o; ++c) {
