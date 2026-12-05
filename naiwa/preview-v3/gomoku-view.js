@@ -1,7 +1,7 @@
-import {BattleEmotes} from './battle-emotes.js?v=bots3';
-import {profile} from './profile.js?v=bots3';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=bots3';
-import {GomokuMatch} from './gomoku-match.js?v=bots3';
+import {BattleEmotes} from './battle-emotes.js?v=rematch4';
+import {profile} from './profile.js?v=rematch4';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=rematch4';
+import {GomokuMatch} from './gomoku-match.js?v=rematch4';
 
 function rounded(ctx,x,y,w,h,r,fill,stroke){
   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
@@ -17,6 +17,8 @@ export class GomokuView {
     this.bot=bot;
     this.online=online;
     this.request=null;
+    this.rematchRequest=null;
+    this.rematchWaiting=()=>false;
     this.ownSeat=()=>this.match.game.state.turn;
     this.roster={};this.loadAppearance=()=>{};
     this.emoteSend=null;
@@ -61,7 +63,7 @@ export class GomokuView {
     this.player(ctx,own,944,state);
     rounded(ctx,20,1100,180,64,14,'#fff1d1','#d4b475');label(ctx,'返回大厅',54,1142,24);
     rounded(ctx,500,1100,200,64,14,'#f5dfaa','#c49b55');label(ctx,'大笑表情',545,1142,24);
-    if(state.winner){rounded(ctx,245,1100,230,64,14,'#e6eed7','#9bb594');label(ctx,'再来一局',295,1142,24);}
+    if(state.winner){rounded(ctx,245,1100,230,64,14,'#e6eed7','#9bb594');label(ctx,this.rematchWaiting()?'等待对手':'再来一局',295,1142,24);}
   }
   player(ctx,side,y,state){
     const active=!state.winner&&state.turn===side,won=state.winner===side;
@@ -78,8 +80,10 @@ export class GomokuView {
   }
   click(x,y){
     if(y>=1100&&y<=1164&&x>=20&&x<=200)return 'back';
-    if(!this.online&&this.match.game.state.winner&&y>=1100&&y<=1164&&x>=245&&x<=475){
-      this.match.dispose();this.match=new GomokuMatch(this.bot);return 'replay';
+    if(this.match.game.state.winner&&y>=1100&&y<=1164&&x>=245&&x<=475){
+      if(this.online){if(this.rematchRequest)this.rematchRequest();}
+      else this.reset();
+      return 'replay';
     }
     const col=Math.round((x-52)/44),row=Math.round((y-286)/44);
     if(x>=30&&x<=690&&y>=264&&y<=924&&col>=0&&col<15&&row>=0&&row<15){
@@ -87,6 +91,11 @@ export class GomokuView {
       else this.match.place(col,row);
     }
     return null;
+  }
+  reset(){
+    this.emotes.dispose();
+    this.match.dispose();
+    this.match=new GomokuMatch(this.bot);
   }
   setRoster(roster){
     this.roster=roster;

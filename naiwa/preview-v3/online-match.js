@@ -1,5 +1,5 @@
-import {profile} from './profile.js?v=bots3';
-import {skinNames,stoneNames,familyNames} from './appearance.js?v=bots3';
+import {profile} from './profile.js?v=rematch4';
+import {skinNames,stoneNames,familyNames} from './appearance.js?v=rematch4';
 /* Host validates and orders all game actions. Peers replay the same commits. */
 export class OnlineMatch {
   constructor(mode, count, game, onChange, room=null) {
@@ -12,6 +12,9 @@ export class OnlineMatch {
     this.roster={1:this.localAppearance()};
     this.helloSent=false;
     this.sequence=0;
+    this.round=1;
+    this.rematchVotes=new Set();
+    this.rematchRequested=false;
     this.started=false;
     this.waiting=false;
     this.closed=false;
@@ -98,6 +101,17 @@ export class OnlineMatch {
         this.started=true;
         this.message='对局开始';
         this.onChange();
+      }else if(this.seat===1&&data.type==='rematch'&&this.connected.has(id)){
+        this.acceptRematch(id,data.round);
+      }else if(id===1&&data.type==='new-round'&&this.seat!==1){
+        if(!this.started||!this.game.winner()||data.round!==this.round+1||data.sequence!==this.sequence){
+          this.fail('新一局同步失败，请重新匹配');return;
+        }
+        this.game.reset();
+        this.round=data.round;
+        this.rematchRequested=false;
+        this.message='对局开始';
+        this.onChange();
       }else if(this.seat===1&&data.type==='request'&&this.connected.has(id)){
         this.commit(id,data.sequence,data.action);
       }else if(id===1&&data.type==='commit'&&this.seat!==1){
@@ -114,6 +128,27 @@ export class OnlineMatch {
         this.onChange();
       }
     }
+  }
+  rematch(){
+    if(!this.started||!this.game.winner()||this.rematchRequested)return false;
+    this.rematchRequested=true;
+    this.message='等待其他棋手';
+    if(this.seat===1)this.acceptRematch(1,this.round);
+    else this.send(1,{type:'rematch',round:this.round});
+    this.onChange();
+    return true;
+  }
+  acceptRematch(seat,round){
+    if(!this.started||!this.game.winner()||round!==this.round)return;
+    this.rematchVotes.add(seat);
+    if(this.rematchVotes.size!==this.count)return;
+    this.game.reset();
+    this.round++;
+    this.rematchVotes.clear();
+    this.rematchRequested=false;
+    this.message='对局开始';
+    this.send(0,{type:'new-round',round:this.round,sequence:this.sequence});
+    this.onChange();
   }
   emote(start,extended){
     if(!this.started||!this.seat)return;

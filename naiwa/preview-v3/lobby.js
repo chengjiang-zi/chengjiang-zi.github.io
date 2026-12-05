@@ -1,12 +1,12 @@
-import {Wardrobe} from './wardrobe.js?v=bots3';
-import {portrait} from './appearance.js?v=bots3';
-import {SettingsView} from './settings-view.js?v=bots3';
-import {profile} from './profile.js?v=bots3';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=bots3';
-import {OnlineMatch} from './online-match.js?v=bots3';
-import {CollectionView} from './collection-view.js?v=bots3';
-import {GomokuView} from './gomoku-view.js?v=bots3';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=bots3';
+import {Wardrobe} from './wardrobe.js?v=rematch4';
+import {portrait} from './appearance.js?v=rematch4';
+import {SettingsView} from './settings-view.js?v=rematch4';
+import {profile} from './profile.js?v=rematch4';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=rematch4';
+import {OnlineMatch} from './online-match.js?v=rematch4';
+import {CollectionView} from './collection-view.js?v=rematch4';
+import {GomokuView} from './gomoku-view.js?v=rematch4';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=rematch4';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -146,6 +146,8 @@ function beginOnline(room=null){
   };
   network=new OnlineMatch(gameMode,players,match,()=>{},room);
   match.request=action=>network.request(action);
+  match.rematchRequest=()=>network.rematch();
+  match.rematchWaiting=()=>network.rematchRequested;
   match.emoteSend=(start,extended)=>network.emote(start,extended);
   match.ownSeat=()=>network.seat;
 }

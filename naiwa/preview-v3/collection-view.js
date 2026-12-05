@@ -1,10 +1,10 @@
-import {chooseBotMove} from './bot-collection.js?v=bots3';
-import {drawFrogFrame} from './frog-emote.js?v=bots3';
-import {BattleEmotes} from './battle-emotes.js?v=bots3';
-import {profile} from './profile.js?v=bots3';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=bots3';
-import './rules.js?v=bots3';
-import './ludo.js?v=bots3';
+import {chooseBotMove} from './bot-collection.js?v=rematch4';
+import {drawFrogFrame} from './frog-emote.js?v=rematch4';
+import {BattleEmotes} from './battle-emotes.js?v=rematch4';
+import {profile} from './profile.js?v=rematch4';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=rematch4';
+import './rules.js?v=rematch4';
+import './ludo.js?v=rematch4';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};
@@ -18,7 +18,7 @@ export class CollectionView {
  constructor(mode,count,images,online=false,bot=false){
   this.mode=mode;this.bot=bot;this.botDue=0;this.count=mode==='ludo'?count:2;this.images=images;
   this.rules=mode==='ludo'?window.createLudo(count):window.ClassicRules[mode]();
-  this.selected=null;this.last=null;this.lastDice=0;this.online=online;this.request=null;
+  this.selected=null;this.last=null;this.lastDice=0;this.online=online;this.request=null;this.rematchRequest=null;this.rematchWaiting=()=>false;
   this.appearances={};this.loadAppearance=()=>{};this.ownSeat=()=>this.bot?1:this.rules.turn;this.emoteSend=null;this.emotePressed=false;
   this.emotes=new BattleEmotes((seat,start,extended)=>{
    if(this.online&&this.emoteSend)this.emoteSend(start,extended);
@@ -39,7 +39,7 @@ export class CollectionView {
   box(ctx,530,this.mode==='ludo'?1016:962,156,68,'#f5dfaa','#c49b55');
   label(ctx,'大笑表情',608,this.mode==='ludo'?1060:1006,22,'#352b1f',true);
   if(this.bot&&!this.rules.winner)label(ctx,this.rules.turn===1?'你的回合':'电脑思考中',360,1080,21,'#766044',true);
-  if(this.rules.winner){box(ctx,245,1170,230,60,'#e6eed7','#9bb594');label(ctx,'再来一局',295,1210,24);}
+  if(this.rules.winner){box(ctx,245,1170,230,60,'#e6eed7','#9bb594');label(ctx,this.rematchWaiting()?'等待对手':'再来一局',295,1210,24);}
  }
  roster(ctx){
   for(let i=0;i<this.count;i++){
@@ -119,7 +119,11 @@ export class CollectionView {
  click(x,y){
   if(y>=1100&&y<=1162&&x<=200)return 'back';
   if(this.mode==='go'&&y>=1100&&y<=1162&&x>=230&&x<=410){this.submit({type:'pass'});return;}
-  if(!this.online&&this.rules.winner&&y>=1170&&y<=1230&&x>=245&&x<=475){this.botDue=0;this.rules=this.mode==='ludo'?window.createLudo(this.count):window.ClassicRules[this.mode]();this.selected=null;this.last=null;return;}
+  if(this.rules.winner&&y>=1170&&y<=1230&&x>=245&&x<=475){
+   if(this.online){if(this.rematchRequest)this.rematchRequest();}
+   else this.reset();
+   return;
+  }
   if(this.bot&&this.rules.turn!==1)return;
   if(this.mode==='go'){
    const col=Math.round((x-43)/35.2),row=Math.round((y-277)/35.2);
@@ -145,6 +149,12 @@ export class CollectionView {
    if(action.type==='roll')action.roll=1+Math.floor(Math.random()*6);
    this.apply(action);
   }
+ }
+ reset(){
+  this.emotes.dispose();
+  this.botDue=0;
+  this.rules=this.mode==='ludo'?window.createLudo(this.count):window.ClassicRules[this.mode]();
+  this.selected=null;this.last=null;this.lastDice=0;
  }
  setRoster(roster){
   this.appearances=roster;
