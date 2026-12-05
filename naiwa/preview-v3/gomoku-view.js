@@ -1,8 +1,8 @@
-import {BattleEmotes} from './battle-emotes.js?v=voices20';
-import {profile} from './profile.js?v=cleanup19';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=cleanup19';
-import {GomokuMatch} from './gomoku-match.js?v=cleanup19';
-import {playSfx,stopSfx} from './sound.js?v=cleanup19';
+import {BattleEmotes} from './battle-emotes.js?v=bots21';
+import {profile} from './profile.js?v=bots21';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=bots21';
+import {GomokuMatch} from './gomoku-match.js?v=bots21';
+import {playSfx,stopSfx} from './sound.js?v=bots21';
 
 function rounded(ctx,x,y,w,h,r,fill,stroke){
   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
@@ -12,9 +12,10 @@ function label(ctx,text,x,y,size,color='#352b1f'){
   ctx.fillStyle=color;ctx.font=size+'px Milk, sans-serif';ctx.textAlign='left';ctx.fillText(text,x,y);
 }
 export class GomokuView {
-  constructor(images,bot=false,online=false){
+  constructor(images,bot=false,online=false,opponent=null){
     this.images=images;
-    this.match=new GomokuMatch(bot);
+    this.opponent=opponent;
+    this.match=new GomokuMatch(bot,opponent?.level??2);
     this.bot=bot;
     this.online=online;
     this.request=null;
@@ -95,8 +96,10 @@ export class GomokuView {
     const frame=this.emotes.frame(side);
     const own=this.online?this.ownSeat():1;
     const skin=frame?'laugh':this.roster[side]?.skin||(side===own?profile.skin:'classic');
-    portrait(ctx,this.images,skin,31,y+7,110,110,frame);
-    label(ctx,(side===1?'黑棋':'白棋')+(this.bot?(side===1?' · 你':' · 电脑'):''),158,y+37,28);
+    const opponentImage=this.bot&&side===2&&!frame&&this.opponent?this.images[this.opponent.image]:null;
+    if(opponentImage&&opponentImage.complete&&opponentImage.naturalWidth)ctx.drawImage(opponentImage,31,y+7,110,110);
+    else portrait(ctx,this.images,skin,31,y+7,110,110,frame);
+    label(ctx,(side===1?'黑棋':'白棋')+(this.bot?(side===1?' · 你':' · '+(this.opponent?.name||'电脑')):''),158,y+37,28);
     label(ctx,Math.floor((state.moves+(side===1?1:0))/2)+' 手',158,y+73,22,'#766044');
     drawStone(ctx,this.images,362,y+35,side,this.roster[side]?.stone||profile.stone,15);
     label(ctx,won?'五连获胜':active?'请落子':state.winner===3?'平局':state.winner?'已结束':'等待落子',452,y+42,27,active||won?'#335c49':'#766044');
@@ -120,7 +123,7 @@ export class GomokuView {
     stopSfx();
     this.announcedWinner=false;
     this.match.dispose();
-    this.match=new GomokuMatch(this.bot);
+    this.match=new GomokuMatch(this.bot,this.opponent?.level??2);
   }
   setRoster(roster){
     this.roster=roster;

@@ -1,12 +1,13 @@
-import {Wardrobe} from './wardrobe.js?v=cleanup19';
-import {portrait} from './appearance.js?v=cleanup19';
-import {SettingsView} from './settings-view.js?v=cleanup19';
-import {profile} from './profile.js?v=cleanup19';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=cleanup19';
-import {OnlineMatch} from './online-match.js?v=cleanup19';
-import {CollectionView} from './collection-view.js?v=voices20';
-import {GomokuView} from './gomoku-view.js?v=voices20';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=cleanup19';
+import {Wardrobe} from './wardrobe.js?v=bots21';
+import {portrait} from './appearance.js?v=bots21';
+import {SettingsView} from './settings-view.js?v=bots21';
+import {profile,saveProfile} from './profile.js?v=bots21';
+import {opponentFor} from './opponents.js?v=bots21';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=bots21';
+import {OnlineMatch} from './online-match.js?v=bots21';
+import {CollectionView} from './collection-view.js?v=bots21';
+import {GomokuView} from './gomoku-view.js?v=bots21';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=bots21';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -179,6 +180,22 @@ function openRoom(){
   document.querySelector('#room-mode').textContent=names[mode]+' · '+(mode===3?count:2)+' 人';
   roomDialog.hidden=false;
 }
+const botDialog=document.querySelector('#bot-dialog');
+function closeBotDialog(){botDialog.hidden=true;canvas.focus();}
+document.querySelector('#cancel-bot').onclick=closeBotDialog;
+botDialog.querySelectorAll('[data-bot]').forEach(button=>button.onclick=()=>{
+  const opponent=opponentFor(button.dataset.bot);
+  profile.opponent=opponent.id;saveProfile();
+  botDialog.hidden=true;frog.stop();loadImage('grain');loadImage(opponent.image);
+  match=mode===0?new GomokuView(images,true,false,opponent):new CollectionView(icons[mode],count,images,false,true,opponent);
+  match.emotes.unlock();
+});
+function openBotDialog(){
+  document.querySelector('#bot-mode').textContent=names[mode]+' · 对手由易到难';
+  botDialog.hidden=false;
+  botDialog.querySelector('[data-bot="'+profile.opponent+'"]').focus();
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!botDialog.hidden)closeBotDialog();});
 function point(event){const rect=canvas.getBoundingClientRect();return {x:(event.clientX-rect.left-ox)/scale,y:(event.clientY-rect.top-oy)/scale};}
 canvas.addEventListener('pointerdown',e=>{
   unlockAudio();configureSfx(audio);
@@ -228,10 +245,7 @@ canvas.addEventListener('pointerup',e=>{
     else if(page===1&&p.x>=28&&p.x<=692&&p.y>=787&&p.y<=923)beginOnline();
     else if(page===1&&p.x>=285&&p.x<=692&&p.y>=1049&&p.y<=1130)openRoom();
     else if(page===1&&p.x<260&&p.y>=942&&p.y<=1140){
-      frog.stop();
-      loadImage('grain');
-      match=mode===0?new GomokuView(images,true):new CollectionView(icons[mode],count,images,false,true);
-      match.emotes.unlock();
+      openBotDialog();
     }
     else if(page===1&&p.x>=285&&p.y>=942&&p.y<=1033){
       frog.stop();

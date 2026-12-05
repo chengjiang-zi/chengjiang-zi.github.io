@@ -1,4 +1,4 @@
-import {profile} from './profile.js?v=cleanup19';
+import {profile} from './profile.js?v=bots21';
 const music=new Audio();
 music.preload='none';
 music.loop=true;

@@ -1,11 +1,11 @@
-import {chooseBotMove} from './bot-collection.js?v=cleanup19';
-import {drawFrogFrame} from './frog-emote.js?v=cleanup19';
-import {BattleEmotes} from './battle-emotes.js?v=voices20';
-import {profile} from './profile.js?v=cleanup19';
-import {playSfx,stopSfx} from './sound.js?v=cleanup19';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=cleanup19';
-import './rules.js?v=cleanup19';
-import './ludo.js?v=cleanup19';
+import {chooseBotMove} from './bot-collection.js?v=bots21';
+import {drawFrogFrame} from './frog-emote.js?v=bots21';
+import {BattleEmotes} from './battle-emotes.js?v=bots21';
+import {profile} from './profile.js?v=bots21';
+import {playSfx,stopSfx} from './sound.js?v=bots21';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=bots21';
+import './rules.js?v=bots21';
+import './ludo.js?v=bots21';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};
@@ -16,8 +16,9 @@ function label(ctx,t,x,y,size=24,color='#352b1f',center=false){ctx.textAlign=cen
 function box(ctx,x,y,w,h,fill,stroke='#dfd2ba',radius=12){ctx.beginPath();ctx.roundRect(x,y,w,h,radius);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.stroke();}
 function stone(ctx,x,y,side,r){circle(ctx,x+2,y+3,r,'rgba(0,0,0,.18)');circle(ctx,x,y,r,side===1?'#22292d':'#f6eee2');}
 export class CollectionView {
- constructor(mode,count,images,online=false,bot=false){
+ constructor(mode,count,images,online=false,bot=false,opponent=null){
   this.mode=mode;this.bot=bot;this.botDue=0;this.count=mode==='ludo'?count:2;this.images=images;
+  this.opponent=opponent;
   this.rules=mode==='ludo'?window.createLudo(count):window.ClassicRules[mode]();
   this.selected=null;this.last=null;this.lastDice=0;this.diceAt=-Infinity;this.online=online;this.request=null;this.rematchRequest=null;this.rematchWaiting=()=>false;
   this.appearances={};this.loadAppearance=()=>{};this.ownSeat=()=>this.bot?1:this.rules.turn;this.emoteSend=null;this.emotePressed=false;
@@ -59,14 +60,18 @@ export class CollectionView {
    const frame=this.emotes.frame(side);
    const own=this.online?this.ownSeat():1;
    const skin=this.appearances[side]?.skin||(side===own?profile.skin:'laugh');
-   if(this.mode==='ludo'&&(skin!=='mascot'||frame)){
+   const opponentImage=this.bot&&side!==1&&!frame&&this.opponent?this.images[this.opponent.image]:null;
+   if(opponentImage&&opponentImage.complete&&opponentImage.naturalWidth){
+    if(this.mode==='ludo')circle(ctx,x+w-40,y+58,36,colors[this.slot(side)]);
+    ctx.drawImage(opponentImage,this.mode==='ludo'?x+w-76:x+8,y+(this.mode==='ludo'?22:6),this.mode==='ludo'?72:100,this.mode==='ludo'?72:100);
+   }else if(this.mode==='ludo'&&(skin!=='mascot'||frame)){
     const atlas=this.images[['laugh_red','laugh_blue','laugh_gold','laugh_green'][this.slot(side)]];
     if(atlas.complete&&atlas.naturalWidth)drawFrogFrame(ctx,atlas,frame,x+w-76,y+22,72,72);
    }else portrait(ctx,this.images,frame?'laugh':skin,this.mode==='ludo'?x+w-76:x+8,y+6,this.mode==='ludo'?72:100,this.mode==='ludo'?72:100,frame);
    const tx=this.mode==='ludo'?x+14:x+122;
    const title=this.mode==='ludo'?['红方','蓝方','黄方','绿方'][this.slot(side)]:this.mode==='xiangqi'?(side===1?'红方':'黑方'):(side===1?'黑棋':'白棋');
-   label(ctx,title+(this.bot?(side===1?' · 你':this.mode==='ludo'?'':' · 电脑'):this.online&&side===own?' · 你':''),tx+20,y+36,23);
-   if(this.bot&&this.mode==='ludo'&&side!==1)label(ctx,'电脑',tx,y+60,16,'#527363');
+   label(ctx,title+(this.bot?(side===1?' · 你':this.mode==='ludo'?'':' · '+(this.opponent?.name||'电脑')):this.online&&side===own?' · 你':''),tx+20,y+36,23);
+   if(this.bot&&this.mode==='ludo'&&side!==1)label(ctx,this.opponent?.name||'电脑',tx,y+60,16,'#527363');
    let detail=active?'当前回合':'等待';
    if(this.mode==='go')detail='提子 '+this.rules.captures[i]+(active?' · 请落子':'');
    else if(this.mode==='ludo')detail=this.rules.pieces[i].filter(progress=>progress===57).length+' / 4';
@@ -172,7 +177,7 @@ export class CollectionView {
   if(!this.botDue){this.botDue=now+580;return;}
   if(now<this.botDue)return;
   this.botDue=0;
-  const action=chooseBotMove(this.mode,this.rules);
+  const action=chooseBotMove(this.mode,this.rules,this.opponent?.level??2);
   if(action){
    if(action.type==='roll')action.roll=1+Math.floor(Math.random()*6);
    this.apply(action);

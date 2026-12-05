@@ -1,5 +1,5 @@
-import {profile} from './profile.js?v=cleanup19';
-import {skinNames,stoneNames,familyNames} from './appearance.js?v=cleanup19';
+import {profile} from './profile.js?v=bots21';
+import {skinNames,stoneNames,familyNames} from './appearance.js?v=bots21';
 /* Host validates and orders all game actions. Peers replay the same commits. */
 export class OnlineMatch {
   constructor(mode, count, game, onChange, room=null) {
