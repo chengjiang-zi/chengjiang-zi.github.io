@@ -1,12 +1,12 @@
-import {Wardrobe} from './wardrobe.js?v=profile15';
-import {portrait} from './appearance.js?v=profile15';
-import {SettingsView} from './settings-view.js?v=profile15';
-import {profile} from './profile.js?v=profile15';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=profile15';
-import {OnlineMatch} from './online-match.js?v=profile15';
-import {CollectionView} from './collection-view.js?v=profile15';
-import {GomokuView} from './gomoku-view.js?v=profile15';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=profile15';
+import {Wardrobe} from './wardrobe.js?v=load16';
+import {portrait} from './appearance.js?v=load16';
+import {SettingsView} from './settings-view.js?v=load16';
+import {profile} from './profile.js?v=load16';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=load16';
+import {OnlineMatch} from './online-match.js?v=load16';
+import {CollectionView} from './collection-view.js?v=load16';
+import {GomokuView} from './gomoku-view.js?v=load16';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=load16';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -20,7 +20,8 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
     this.closePath();return this;
   };
 }
-const audio = new Audio('assets/laugh.mp3');
+const audio = new Audio();
+audio.preload='none';audio.src='assets/laugh.mp3';
 const frog = new FrogEmote(audio);
 const settings = new SettingsView(false);
 let matchSettings = null;
@@ -41,7 +42,7 @@ function loadImage(name){
   image.src='assets/'+path+(icons.includes(name)||['icon','grain','mascot'].includes(name)?'.png':'.webp');
 }
 for(const name of allImages)images[name]=new Image();
-for(const name of ['icon','laugh',...icons,'family_00','family_01','family_02','family_03','grain'])loadImage(name);
+for(const name of ['icon','laugh',...icons,'family_00','family_01','family_02','family_03'])loadImage(name);
 if(profile.skin==='mascot')loadImage('mascot');
 if(profile.stone.startsWith('family_')&&images[profile.stone])loadImage(profile.stone);
 const wardrobe = new Wardrobe(images);
@@ -144,6 +145,7 @@ function drawBattle(){
 }
 function beginOnline(room=null){
   frog.stop();
+  loadImage('grain');
   const gameMode=icons[mode],players=mode===3?count:2;
   match=mode===0?new GomokuView(images,false,true):new CollectionView(gameMode,players,images,true);
   match.emotes.unlock();
@@ -227,11 +229,13 @@ canvas.addEventListener('pointerup',e=>{
     else if(page===1&&p.x>=285&&p.x<=692&&p.y>=1049&&p.y<=1130)openRoom();
     else if(page===1&&p.x<260&&p.y>=942&&p.y<=1140){
       frog.stop();
+      loadImage('grain');
       match=mode===0?new GomokuView(images,true):new CollectionView(icons[mode],count,images,false,true);
       match.emotes.unlock();
     }
     else if(page===1&&p.x>=285&&p.y>=942&&p.y<=1033){
       frog.stop();
+      loadImage('grain');
       match=mode===0?new GomokuView(images,false):new CollectionView(icons[mode],count,images);
       match.emotes.unlock();
     }

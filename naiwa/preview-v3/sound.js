@@ -1,12 +1,14 @@
-import {profile} from './profile.js?v=profile15';
+import {profile} from './profile.js?v=load16';
 const music=new Audio();
+music.preload='none';
 music.loop=true;
 let current='',channel='',started=false;
 const lastRandom={menu:'',battle:''};
 const effects={};
 for(const id of ['stone_place','round_win','round_end']){
-  const audio=new Audio('assets/'+id+'.wav');
-  audio.preload='auto';
+  const audio=new Audio();
+  audio.preload='none';
+  audio.src='assets/'+id+'.wav';
   effects[id]={audio,ready:false,priming:false,serial:0};
 }
 export function updateAudio(){

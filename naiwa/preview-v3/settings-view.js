@@ -1,5 +1,5 @@
-import {profile,saveProfile,setVolume,resetAudio} from './profile.js?v=profile15';
-import {updateAudio,configureSfx} from './sound.js?v=profile15';
+import {profile,saveProfile,setVolume,resetAudio} from './profile.js?v=load16';
+import {updateAudio,configureSfx} from './sound.js?v=load16';
 function box(ctx,x,y,w,h,fill,edge='#dfd2ba',r=20){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=1;ctx.stroke();
 }
@@ -7,7 +7,7 @@ function text(ctx,t,x,y,n=25,color='#352b1f'){
  ctx.fillStyle=color;ctx.font=n+'px Milk,sans-serif';ctx.textAlign='left';ctx.fillText(t,x,y);
 }
 export class SettingsView {
- constructor(inMatch=false){this.inMatch=inMatch;this.preview=new Audio('assets/laugh.mp3');this.lastVolume={master:1,music:.7,sfx:.8};}
+ constructor(inMatch=false){this.inMatch=inMatch;this.preview=new Audio();this.preview.preload='none';this.preview.src='assets/laugh.mp3';this.lastVolume={master:1,music:.7,sfx:.8};}
  draw(ctx){
   ctx.fillStyle='#fff8ed';ctx.fillRect(0,0,720,1280);
   text(ctx,this.inMatch?'对局设置':'设置',36,72,42);
