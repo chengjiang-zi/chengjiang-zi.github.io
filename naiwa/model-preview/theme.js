@@ -4,7 +4,9 @@
   // Capture the browser clock before the game installs its timestamp-free frame queue.
   const requestLaughFrame = window.requestAnimationFrame.bind(window);
   const cancelLaughFrame = window.cancelAnimationFrame.bind(window);
-  const laughClock = performance.now.bind(performance);
+  sound.preload = "auto";
+  sound.load();
+  sound.addEventListener("ended",stop);
   let avatar, frame;
   function stop() {
     cancelLaughFrame(frame);
@@ -14,21 +16,28 @@
     button.setAttribute("aria-pressed","false");
   }
   window.bindLaughAvatar = function (mesh) { stop(); avatar = mesh; button.disabled = false; };
-  button.onclick = function () {
+  function toggleLaugh() {
     if (button.getAttribute("aria-pressed")==="true") { stop(); return; }
     button.textContent="停下"; button.setAttribute("aria-pressed","true");
-    sound.currentTime=0; sound.play().catch(function(){});
-    const start=laughClock();
-    function animate(now) {
-      const t=Math.max(0,now-start)/1000, duration=sound.duration || 4;
-      if(t>=duration) {stop();return;}
-      const envelope=Math.min(1,t*6,(duration-t)*5), bounce=Math.abs(Math.sin(t*11))*envelope;
+    sound.currentTime = 0;
+    sound.play().catch(error => { if (error.name !== "AbortError") stop(); });
+    function animate() {
+      const t = sound.currentTime;
+      const remaining = Number.isFinite(sound.duration) ? sound.duration - t : Infinity;
+      const envelope = Math.max(0, Math.min(1,t*6,remaining*5));
+      const bounce = Math.abs(Math.sin(t*11))*envelope;
       avatar.rotation.x=(0.18*envelope+0.25*bounce);
       avatar.scale.set(1+0.035*bounce,1-0.12*bounce,1+0.04*bounce);
       frame=requestLaughFrame(animate);
     }
-    animate(start);
-  };
+    animate();
+  }
+  button.addEventListener("pointerdown",event => {
+    if (event.isPrimary && event.button === 0) toggleLaugh();
+  });
+  button.addEventListener("click",event => {
+    if (event.detail === 0) toggleLaugh();
+  });
   for(const name of ["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend","click"]) button.addEventListener(name,e=>e.stopPropagation());
   let serial = 0, cubeCount = 0;
   const prints = new Map();
@@ -211,8 +220,11 @@ window.bindChargeSounds = function(intro, loop) {
   function change(enabled) {
     [intro,loop].forEach((audio,index) => {
       audio.stop();
+      audio.preload = 'auto';
       audio.src = enabled ? 'model-preview/laugh.wav' : normal[index];
+      audio.load();
     });
+    intro.loop = enabled;
     toggle.setAttribute('aria-pressed', String(enabled));
     toggle.textContent = '大笑模式 · ' + (enabled ? '开' : '关');
   }
