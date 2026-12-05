@@ -1,3 +1,5 @@
+import {profile} from './profile.js?v=roster1';
+import {skinNames,stoneNames,familyNames} from './appearance.js?v=roster1';
 /* Host validates and orders all game actions. Peers replay the same commits. */
 export class OnlineMatch {
   constructor(mode, count, game, onChange) {
@@ -7,6 +9,8 @@ export class OnlineMatch {
     this.onChange=onChange;
     this.seat=0;
     this.connected=new Set();
+    this.roster={1:this.localAppearance()};
+    this.helloSent=false;
     this.sequence=0;
     this.started=false;
     this.waiting=false;
@@ -22,6 +26,24 @@ export class OnlineMatch {
       this.timer=setInterval(()=>this.poll(),60);
       return window.NaiqiMatch.start('web-port-'+mode,count);
     }).catch(()=>{if(!this.closed)this.fail('连接匹配服务失败');});
+  }
+  localAppearance() {
+    return {skin:profile.skin,stone:profile.stone};
+  }
+  validAppearance(value) {
+    if(!value||typeof value!=='object'||!Object.prototype.hasOwnProperty.call(skinNames,value.skin))return null;
+    const family=/^family_(\d{2})$/.exec(value.stone);
+    if(!Object.prototype.hasOwnProperty.call(stoneNames,value.stone)&&!(family&&Number(family[1])<familyNames.length))return null;
+    return {skin:value.skin,stone:value.stone};
+  }
+  maybeStart() {
+    if(this.started||this.connected.size!==this.count-1)return;
+    for(const id of this.connected)if(!this.roster[id])return;
+    this.started=true;
+    this.message='对局开始';
+    this.game.setRoster(this.roster);
+    this.send(0,{type:'start',roster:this.roster});
+    this.onChange();
   }
   send(target, data) {
     window.NaiqiMatch.send(target,0,0,JSON.stringify(data));
@@ -41,20 +63,21 @@ export class OnlineMatch {
     const events=JSON.parse(window.NaiqiMatch.drain()||'[]');
     for(const [kind,id,channel,delivery,body] of events){
       if(kind==='left'){this.fail('对方已离开，本局已结束');return;}
-      if(kind==='join'&&this.seat===1){
-        this.connected.add(id);
-        if(this.connected.size===this.count-1){
-          this.started=true;
-          this.message='对局开始';
-          this.send(0,{type:'start'});
-          this.onChange();
+      if(kind==='join'){
+        if(this.seat===1){this.connected.add(id);this.maybeStart();}
+        else if(id===1&&!this.helloSent){
+          this.helloSent=true;
+          this.send(1,{type:'hello',appearance:this.localAppearance()});
         }
       }
       if(kind!=='packet'||channel!==0||delivery!==0)continue;
       let data;
       try{data=JSON.parse(body);}catch{continue;}
       if(!data||typeof data!=='object')continue;
-      if(this.started&&data.type==='emote'){
+      if(!this.started&&this.seat===1&&data.type==='hello'&&this.connected.has(id)){
+        const appearance=this.validAppearance(data.appearance);
+        if(appearance){this.roster[id]=appearance;this.maybeStart();}
+      }else if(this.started&&data.type==='emote'){
         if(this.seat===1&&this.connected.has(id)&&typeof data.start==='boolean'&&typeof data.extended==='boolean'){
           this.game.emotes.apply(id,data.start,data.extended);
           this.send(0,{type:'emote-relay',seat:id,start:data.start,extended:data.extended});
@@ -62,6 +85,14 @@ export class OnlineMatch {
       }else if(this.started&&id===1&&data.type==='emote-relay'&&Number.isInteger(data.seat)&&data.seat>=1&&data.seat<=this.count&&typeof data.start==='boolean'&&typeof data.extended==='boolean'){
         this.game.emotes.apply(data.seat,data.start,data.extended);
       }else if(id===1&&data.type==='start'&&!this.started){
+        const roster={};
+        for(let seat=1;seat<=this.count;seat++){
+          const appearance=this.validAppearance(data.roster?.[seat]);
+          if(!appearance){this.fail('棋手信息同步失败，请重试');return;}
+          roster[seat]=appearance;
+        }
+        this.roster=roster;
+        this.game.setRoster(roster);
         this.started=true;
         this.message='对局开始';
         this.onChange();

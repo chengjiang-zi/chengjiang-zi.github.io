@@ -1,4 +1,4 @@
-import {profile} from './profile.js';
+import {profile} from './profile.js?v=roster1';
 const music=new Audio();
 music.loop=true;
 let current='',started=false;

@@ -1,12 +1,12 @@
-import {Wardrobe} from './wardrobe.js';
-import {portrait} from './appearance.js';
-import {SettingsView} from './settings-view.js';
-import {profile} from './profile.js';
-import {playMusic,unlockAudio,configureSfx} from './sound.js';
-import {OnlineMatch} from './online-match.js';
-import {CollectionView} from './collection-view.js';
-import {GomokuView} from './gomoku-view.js';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js';
+import {Wardrobe} from './wardrobe.js?v=roster1';
+import {portrait} from './appearance.js?v=roster1';
+import {SettingsView} from './settings-view.js?v=roster1';
+import {profile} from './profile.js?v=roster1';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=roster1';
+import {OnlineMatch} from './online-match.js?v=roster1';
+import {CollectionView} from './collection-view.js?v=roster1';
+import {GomokuView} from './gomoku-view.js?v=roster1';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=roster1';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -169,6 +169,10 @@ canvas.addEventListener('pointerup',e=>{
       frog.stop();
       const gameMode=icons[mode],players=mode===3?count:2;
       match=mode===0?new GomokuView(images,false,true):new CollectionView(gameMode,players,images,true);
+      match.loadAppearance=value=>{
+        if(value.skin==='mascot')loadImage('mascot');
+        if(value.stone.startsWith('family_')&&images[value.stone])loadImage(value.stone);
+      };
       network=new OnlineMatch(gameMode,players,match,()=>{});
       match.request=action=>network.request(action);
       match.emoteSend=(start,extended)=>network.emote(start,extended);

@@ -1,9 +1,9 @@
-import {drawFrogFrame} from './frog-emote.js';
-import {BattleEmotes} from './battle-emotes.js';
-import {profile} from './profile.js';
-import {portrait,drawStone,boardTheme} from './appearance.js';
-import './rules.js';
-import './ludo.js';
+import {drawFrogFrame} from './frog-emote.js?v=roster1';
+import {BattleEmotes} from './battle-emotes.js?v=roster1';
+import {profile} from './profile.js?v=roster1';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=roster1';
+import './rules.js?v=roster1';
+import './ludo.js?v=roster1';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};
@@ -18,7 +18,7 @@ export class CollectionView {
   this.mode=mode;this.count=mode==='ludo'?count:2;this.images=images;
   this.rules=mode==='ludo'?window.createLudo(count):window.ClassicRules[mode]();
   this.selected=null;this.last=null;this.lastDice=0;this.online=online;this.request=null;
-  this.ownSeat=()=>this.rules.turn;this.emoteSend=null;this.emotePressed=false;
+  this.appearances={};this.loadAppearance=()=>{};this.ownSeat=()=>this.rules.turn;this.emoteSend=null;this.emotePressed=false;
   this.emotes=new BattleEmotes((seat,start,extended)=>{
    if(this.online&&this.emoteSend)this.emoteSend(start,extended);
    else this.emotes.apply(seat,start,extended);
@@ -42,14 +42,15 @@ export class CollectionView {
   for(let i=0;i<this.count;i++){
    const side=i+1,active=this.rules.turn===side&&!this.rules.winner;
    const w=this.mode==='ludo'?672/this.count:672;
-   const x=this.mode==='ludo'?24+i*w:24,y=this.mode==='ludo'?123:side===1?944:120;
+   const x=this.mode==='ludo'?24+i*w:24,y=this.mode==='ludo'?123:side===(this.online?this.ownSeat():1)?944:120;
    box(ctx,x,y,w-5,112,active?'#e5eddd':'#fffdf5',active?'#527363':'#dfd2ba');
    const frame=this.emotes.frame(side);
    const own=this.online?this.ownSeat():1;
-   if(this.mode==='ludo'){
+   const skin=this.appearances[side]?.skin||(side===own?profile.skin:'laugh');
+   if(this.mode==='ludo'&&(skin!=='mascot'||frame)){
     const atlas=this.images[['laugh_red','laugh_blue','laugh_gold','laugh_green'][this.slot(side)]];
     if(atlas.complete&&atlas.naturalWidth)drawFrogFrame(ctx,atlas,frame,x+w-76,y+22,72,72);
-   }else portrait(ctx,this.images,frame?'laugh':side===own?profile.skin:'laugh',x+8,y+6,100,100,frame);
+   }else portrait(ctx,this.images,frame?'laugh':skin,this.mode==='ludo'?x+w-76:x+8,y+6,this.mode==='ludo'?72:100,this.mode==='ludo'?72:100,frame);
    const tx=this.mode==='ludo'?x+14:x+122;
    const title=this.mode==='ludo'?['红方','蓝方','黄方','绿方'][this.slot(side)]:this.mode==='xiangqi'?(side===1?'红方':'黑方'):(side===1?'黑棋':'白棋');
    label(ctx,title,tx+20,y+36,23);
@@ -61,7 +62,7 @@ export class CollectionView {
   this.board(ctx);ctx.strokeStyle='#5b432d';ctx.lineWidth=1.3;
   for(let i=0;i<19;i++){line(ctx,43+i*35.2,277,43+i*35.2,910.6);line(ctx,43,277+i*35.2,676.6,277+i*35.2);}
   for(const y of [3,9,15])for(const x of [3,9,15])circle(ctx,43+x*35.2,277+y*35.2,3.2,'#5b432d');
-  this.rules.cells.forEach((side,i)=>{if(side)drawStone(ctx,this.images,43+(i%19)*35.2,277+Math.floor(i/19)*35.2,side,profile.stone,15.4);});
+  this.rules.cells.forEach((side,i)=>{if(side)drawStone(ctx,this.images,43+(i%19)*35.2,277+Math.floor(i/19)*35.2,side,this.appearances[side]?.stone||profile.stone,15.4);});
   if(this.last!==null){ctx.strokeStyle='#d7654c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(43+(this.last%19)*35.2,277+Math.floor(this.last/19)*35.2,5,0,Math.PI*2);ctx.stroke();}
  }
  xiangqi(ctx){
@@ -74,7 +75,7 @@ export class CollectionView {
   for(const y of [0,7]){line(ctx,283,285+y*67,437,285+(y+2)*67);line(ctx,437,285+y*67,283,285+(y+2)*67);}
   label(ctx,'楚 河',200,600,30,'#5b432d',true);label(ctx,'漢 界',520,600,30,'#5b432d',true);
   this.rules.cells.forEach((piece,i)=>{
-   if(!piece)return;const x=52+(i%9)*77,y=285+Math.floor(i/9)*67;
+   if(!piece)return;const flip=this.online&&this.ownSeat()===2;const x=52+(flip?8-i%9:i%9)*77,y=285+(flip?9-Math.floor(i/9):Math.floor(i/9))*67;
    circle(ctx,x+2,y+5,29,'rgba(0,0,0,.28)');circle(ctx,x,y,29,'#e8c892');
    ctx.strokeStyle=i===this.selected?'#b78b2d':'#a97b46';ctx.lineWidth=i===this.selected?3:2;ctx.beginPath();ctx.arc(x,y,i===this.selected?32:25,0,Math.PI*2);ctx.stroke();
    label(ctx,this.rules.label(i),x,y+11,31,piece>0?'#b53c32':'#30383f',true);
@@ -99,7 +100,10 @@ export class CollectionView {
    for(let step=0;step<6;step++){const t=(step+2)/8;circle(ctx,cx+(360-cx)*t,cy+(597-cy)*t,19,colors[slot]);}
    for(let token=0;token<4;token++){
     const [x,y]=this.position(side,token);circle(ctx,x+2,y+3,15,'rgba(0,0,0,.26)');circle(ctx,x,y,15,colors[slot]);
-    ctx.fillStyle='#fff1d7';ctx.beginPath();ctx.moveTo(x,y-12);ctx.lineTo(x+10,y+7);ctx.lineTo(x,y+4);ctx.lineTo(x-10,y+7);ctx.fill();
+    const skin=this.appearances[side]?.stone||profile.stone;
+    const family=skin.startsWith('family_')?this.images[skin]:null;
+    if(family&&family.complete&&family.naturalWidth)ctx.drawImage(family,x-13,y-13,26,26);
+    else {ctx.fillStyle='#fff1d7';ctx.beginPath();ctx.moveTo(x,y-12);ctx.lineTo(x+10,y+7);ctx.lineTo(x,y+4);ctx.lineTo(x-10,y+7);ctx.fill();}
    }
   }
   circle(ctx,360,597,39,'#2c394b');label(ctx,'终点',360,605,23,'#fff8ed',true);
@@ -119,13 +123,17 @@ export class CollectionView {
   }else if(this.mode==='xiangqi'){
    const col=Math.round((x-52)/77),row=Math.round((y-285)/67);
    if(col<0||col>8||row<0||row>9||x<24||x>696||y<258||y>932)return;
-   const cell=row*9+col;
+   const cell=this.online&&this.ownSeat()===2?(9-row)*9+(8-col):row*9+col;
    if(this.rules.side(cell)===this.rules.turn)this.selected=cell===this.selected?null:cell;
    else if(this.selected!==null){this.submit({type:'move',from:this.selected,cell});}
   }else if(this.mode==='ludo'){
    if(!this.rules.dice&&Math.hypot(x-285,y-977)<70){this.submit({type:'roll'});return;}
    for(let k=0;k<4;k++){const [px,py]=this.position(this.rules.turn,k);if(Math.hypot(x-px,y-py)<30&&this.submit({type:'token',token:k}))break;}
   }
+ }
+ setRoster(roster){
+  this.appearances=roster;
+  for(const value of Object.values(roster))this.loadAppearance(value);
  }
  turn(){return this.rules.turn}
  winner(){return this.rules.winner}

@@ -1,7 +1,7 @@
-import {BattleEmotes} from './battle-emotes.js';
-import {profile} from './profile.js';
-import {portrait,drawStone,boardTheme} from './appearance.js';
-import {GomokuMatch} from './gomoku-match.js';
+import {BattleEmotes} from './battle-emotes.js?v=roster1';
+import {profile} from './profile.js?v=roster1';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=roster1';
+import {GomokuMatch} from './gomoku-match.js?v=roster1';
 
 function rounded(ctx,x,y,w,h,r,fill,stroke){
   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
@@ -18,6 +18,7 @@ export class GomokuView {
     this.online=online;
     this.request=null;
     this.ownSeat=()=>this.match.game.state.turn;
+    this.roster={};this.loadAppearance=()=>{};
     this.emoteSend=null;
     this.emotePressed=false;
     this.emotes=new BattleEmotes((seat,start,extended)=>{
@@ -34,7 +35,8 @@ export class GomokuView {
     ctx.strokeStyle='#d9c8a8';ctx.beginPath();ctx.moveTo(24,105);ctx.lineTo(696,105);ctx.stroke();
     rounded(ctx,550,20,145,65,14,'#fffdf5','#d8c7aa');
     label(ctx,'设置',590,62,25);
-    this.player(ctx,2,120,state);
+    const own=this.online?this.ownSeat():1;
+    this.player(ctx,3-own,120,state);
     ctx.fillStyle='rgba(0,0,0,.16)';ctx.fillRect(16,262,688,684);
     const theme=boardTheme(profile.board);ctx.fillStyle=theme[4];ctx.fillRect(20,254,680,680);
     ctx.fillStyle=theme[3];ctx.fillRect(24,258,672,672);
@@ -53,10 +55,10 @@ export class GomokuView {
       const owner=state.cells[y*15+x];if(!owner)continue;
       const last=state.last&&state.last[0]===x&&state.last[1]===y;
       const progress=last?Math.min(1,(now-this.match.placedAt)/280):1;
-      drawStone(ctx,this.images,52+x*44,286+y*44-18*(1-progress)**3,owner,profile.stone,19*(1+.19*Math.sin(progress*Math.PI)-.2*(1-progress)**3));
+      drawStone(ctx,this.images,52+x*44,286+y*44-18*(1-progress)**3,owner,this.roster[owner]?.stone||profile.stone,19*(1+.19*Math.sin(progress*Math.PI)-.2*(1-progress)**3));
       if(last){ctx.strokeStyle='#d65a46';ctx.lineWidth=2;ctx.beginPath();ctx.arc(52+x*44,286+y*44,7,0,Math.PI*2);ctx.stroke();}
     }
-    this.player(ctx,1,944,state);
+    this.player(ctx,own,944,state);
     rounded(ctx,20,1100,180,64,14,'#fff1d1','#d4b475');label(ctx,'返回大厅',54,1142,24);
     rounded(ctx,500,1100,200,64,14,'#f5dfaa','#c49b55');label(ctx,'大笑表情',545,1142,24);
     if(state.winner){rounded(ctx,245,1100,230,64,14,'#e6eed7','#9bb594');label(ctx,'再来一局',295,1142,24);}
@@ -67,11 +69,11 @@ export class GomokuView {
     rounded(ctx,22,y,676,124,14,active||won?'#e5eddd':'#fffdf5',active||won?'#527363':'#dfd2ba');
     const frame=this.emotes.frame(side);
     const own=this.online?this.ownSeat():1;
-    const skin=frame?'laugh':side===own?profile.skin:'classic';
+    const skin=frame?'laugh':this.roster[side]?.skin||(side===own?profile.skin:'classic');
     portrait(ctx,this.images,skin,31,y+7,110,110,frame);
     label(ctx,(side===1?'黑棋':'白棋')+(this.bot?(side===1?' · 你':' · 电脑'):''),158,y+37,28);
     label(ctx,Math.floor((state.moves+(side===1?1:0))/2)+' 手',158,y+73,22,'#766044');
-    drawStone(ctx,this.images,362,y+35,side,profile.stone,15);
+    drawStone(ctx,this.images,362,y+35,side,this.roster[side]?.stone||profile.stone,15);
     label(ctx,won?'五连获胜':active?'请落子':state.winner===3?'平局':state.winner?'已结束':'等待落子',452,y+42,27,active||won?'#335c49':'#766044');
   }
   click(x,y){
@@ -85,6 +87,10 @@ export class GomokuView {
       else this.match.place(col,row);
     }
     return null;
+  }
+  setRoster(roster){
+    this.roster=roster;
+    for(const value of Object.values(roster))this.loadAppearance(value);
   }
   turn(){return this.match.game.state.turn;}
   winner(){return this.match.game.state.winner;}
