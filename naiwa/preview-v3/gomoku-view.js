@@ -1,9 +1,9 @@
-import {BattleEmotes} from './battle-emotes.js?v=ui24';
-import {profile} from './profile.js?v=ui24';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=ui24';
-import {GomokuMatch} from './gomoku-match.js?v=ui24';
-import {playSfx,stopSfx} from './sound.js?v=ui24';
-import {C,rr,sticker,dot,t,ticket,backBtn,laughBtn,matchHeader,turnBadge} from './ui.js?v=ui24';
+import {BattleEmotes} from './battle-emotes.js?v=ui25';
+import {profile} from './profile.js?v=ui25';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=ui25';
+import {GomokuMatch} from './gomoku-match.js?v=ui25';
+import {playSfx,stopSfx} from './sound.js?v=ui25';
+import {C,rr,sticker,dot,t,ticket,backBtn,laughBtn,matchHeader,turnBadge} from './ui.js?v=ui25';
 
 export class GomokuView {
   constructor(images,bot=false,online=false,opponent=null){
@@ -54,7 +54,7 @@ export class GomokuView {
     for(let y=0;y<15;y++)for(let x=0;x<15;x++){
       const owner=state.cells[y*15+x];if(!owner)continue;
       const last=state.last&&state.last[0]===x&&state.last[1]===y;
-      const progress=last?Math.min(1,(now-this.match.placedAt)/280):1;
+      const progress=last&&profile.motion?Math.min(1,(now-this.match.placedAt)/280):1;
       drawStone(ctx,this.images,52+x*44,286+y*44-18*(1-progress)**3,owner,this.roster[owner]?.stone||profile.stone,19*(1+.19*Math.sin(progress*Math.PI)-.2*(1-progress)**3));
       if(last){ctx.strokeStyle=C.berryDeep;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(52+x*44,286+y*44,7,0,Math.PI*2);ctx.stroke();}
     }

@@ -1,4 +1,5 @@
-import {configureSfx} from './sound.js?v=ui24';
+import {configureSfx} from './sound.js?v=ui25';
+import {profile} from './profile.js?v=ui25';
 
 export class BattleEmotes {
   constructor(send, now=()=>performance.now(), seats=2){
@@ -80,7 +81,7 @@ export class BattleEmotes {
     configureSfx(state.audio);
     const seconds=2.5+(now-state.start)/1000;
     if(seconds>=(state.extended?17.5:12)){this.requested.set(seat,false);this.stop(seat);return 0;}
-    return Math.min(139,Math.floor(seconds*8));
+    return profile.motion?Math.min(139,Math.floor(seconds*8)):24;
   }
   clear(){
     this.cancel();

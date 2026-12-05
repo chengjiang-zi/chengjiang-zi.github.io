@@ -1,14 +1,14 @@
-import {Wardrobe} from './wardrobe.js?v=ui24';
-import {portrait} from './appearance.js?v=ui24';
-import {SettingsView} from './settings-view.js?v=ui24';
-import {profile,saveProfile} from './profile.js?v=ui24';
-import {opponentFor} from './opponents.js?v=ui24';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui24';
-import {OnlineMatch} from './online-match.js?v=ui24';
-import {CollectionView} from './collection-view.js?v=ui24';
-import {GomokuView} from './gomoku-view.js?v=ui24';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui24';
-import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui24';
+import {Wardrobe} from './wardrobe.js?v=ui25';
+import {portrait} from './appearance.js?v=ui25';
+import {SettingsView} from './settings-view.js?v=ui25';
+import {profile,saveProfile} from './profile.js?v=ui25';
+import {opponentFor} from './opponents.js?v=ui25';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui25';
+import {OnlineMatch} from './online-match.js?v=ui25';
+import {CollectionView} from './collection-view.js?v=ui25';
+import {GomokuView} from './gomoku-view.js?v=ui25';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui25';
+import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui25';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -93,7 +93,7 @@ function draw(){
     if(network.failed){D(360,380,62,C.berry,{lw:3});text('!',360,408,80,C.milk,'center');}
     else{
       image('family_01',290,304,140,140);
-      for(let i=0;i<3;i++){const a=now/700+i*Math.PI*2/3;D(360+Math.cos(a)*150,380+Math.sin(a)*150,14,[C.honey,C.matcha,C.berry][i],{lw:2.5});}
+      for(let i=0;i<3;i++){const a=(profile.motion?now/700:0)+i*Math.PI*2/3;D(360+Math.cos(a)*150,380+Math.sin(a)*150,14,[C.honey,C.matcha,C.berry][i],{lw:2.5});}
     }
     sticker(ctx,70,590,580,110,36,C.paper,{lift:6});
     text(network.message,360,656,28,C.ink,'center');
@@ -144,7 +144,8 @@ function drawBattle(){
   for(let i=0;i<12;i++){const a=i*Math.PI/6+spin;ctx.beginPath();ctx.moveTo(478+Math.cos(a)*170,318+Math.sin(a)*170);ctx.lineTo(478+Math.cos(a)*186,318+Math.sin(a)*186);ctx.stroke();}
   ctx.restore();
   const atlas=images.laugh;
-  if(atlas.complete&&atlas.naturalWidth)drawFrogFrame(ctx,atlas,frog.frame(),316,149+bob,324,324);
+  const frogFrame=frog.frame();
+  if(atlas.complete&&atlas.naturalWidth)drawFrogFrame(ctx,atlas,profile.motion?frogFrame:(frogFrame?24:0),316,149+bob,324,324);
   text('来下棋吧！',36,226,48);
   text('奶蛙今天也很开心',38,266,21,C.soft);
   // 气泡提示，尾巴指向奶蛙
