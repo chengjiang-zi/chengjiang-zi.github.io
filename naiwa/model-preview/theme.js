@@ -221,7 +221,7 @@ window.bindChargeSounds = function(intro, loop) {
     [intro,loop].forEach((audio,index) => {
       audio.stop();
       audio.preload = 'auto';
-      audio.src = enabled ? 'model-preview/laugh.wav' : normal[index];
+      audio.src = enabled ? 'model-preview/laugh-charge.mp3' : normal[index];
       audio.load();
     });
     intro.loop = enabled;
