@@ -1,6 +1,7 @@
-import {profile} from './profile.js?v=ui23';
+import {profile} from './profile.js?v=ui24';
 let audioContext=null;
 const gains=new WeakMap();
+const activeSfx=new Set(), watchedSfx=new WeakSet();
 function setGain(audio,value){
   const gain=gains.get(audio);
   if(gain){audio.volume=1;gain.gain.value=Math.max(0,Math.min(4,value));}
@@ -24,6 +25,7 @@ for(const id of ['stone_place','round_win','round_end']){
 }
 export function updateAudio(){
   attachGain(music);setGain(music,profile.master*profile.music);
+  for(const audio of activeSfx)setGain(audio,profile.master*profile.sfx);
 }
 export function playMusic(channel){
   const selected=channel==='battle'?profile.musicBattle:profile.musicMenu;
@@ -67,6 +69,12 @@ export function unlockAudio(){
   }
 }
 export function configureSfx(audio){
+  if(!watchedSfx.has(audio)){
+    watchedSfx.add(audio);
+    audio.addEventListener('pause',()=>activeSfx.delete(audio));
+    audio.addEventListener('ended',()=>activeSfx.delete(audio));
+  }
+  activeSfx.add(audio);
   attachGain(audio);setGain(audio,profile.master*profile.sfx);
   return audio;
 }

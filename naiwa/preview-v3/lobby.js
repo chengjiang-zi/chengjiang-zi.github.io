@@ -1,14 +1,14 @@
-import {Wardrobe} from './wardrobe.js?v=ui23';
-import {portrait} from './appearance.js?v=ui23';
-import {SettingsView} from './settings-view.js?v=ui23';
-import {profile,saveProfile} from './profile.js?v=ui23';
-import {opponentFor} from './opponents.js?v=ui23';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui23';
-import {OnlineMatch} from './online-match.js?v=ui23';
-import {CollectionView} from './collection-view.js?v=ui23';
-import {GomokuView} from './gomoku-view.js?v=ui23';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui23';
-import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui23';
+import {Wardrobe} from './wardrobe.js?v=ui24';
+import {portrait} from './appearance.js?v=ui24';
+import {SettingsView} from './settings-view.js?v=ui24';
+import {profile,saveProfile} from './profile.js?v=ui24';
+import {opponentFor} from './opponents.js?v=ui24';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui24';
+import {OnlineMatch} from './online-match.js?v=ui24';
+import {CollectionView} from './collection-view.js?v=ui24';
+import {GomokuView} from './gomoku-view.js?v=ui24';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui24';
+import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui24';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');

@@ -1,9 +1,9 @@
-import {BattleEmotes} from './battle-emotes.js?v=ui23';
-import {profile} from './profile.js?v=ui23';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=ui23';
-import {GomokuMatch} from './gomoku-match.js?v=ui23';
-import {playSfx,stopSfx} from './sound.js?v=ui23';
-import {C,rr,sticker,dot,t,ticket,backBtn,laughBtn,matchHeader,turnBadge} from './ui.js?v=ui23';
+import {BattleEmotes} from './battle-emotes.js?v=ui24';
+import {profile} from './profile.js?v=ui24';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=ui24';
+import {GomokuMatch} from './gomoku-match.js?v=ui24';
+import {playSfx,stopSfx} from './sound.js?v=ui24';
+import {C,rr,sticker,dot,t,ticket,backBtn,laughBtn,matchHeader,turnBadge} from './ui.js?v=ui24';
 
 export class GomokuView {
   constructor(images,bot=false,online=false,opponent=null){
