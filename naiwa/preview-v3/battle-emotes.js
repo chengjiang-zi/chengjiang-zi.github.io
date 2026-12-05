@@ -1,4 +1,4 @@
-import {configureSfx} from './sound.js?v=rematch4';
+import {configureSfx} from './sound.js?v=settings7';
 
 export class BattleEmotes {
   constructor(send, now=()=>performance.now()){

@@ -1,12 +1,12 @@
-import {Wardrobe} from './wardrobe.js?v=rematch4';
-import {portrait} from './appearance.js?v=rematch4';
-import {SettingsView} from './settings-view.js?v=rematch4';
-import {profile} from './profile.js?v=rematch4';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=rematch4';
-import {OnlineMatch} from './online-match.js?v=disconnect6';
-import {CollectionView} from './collection-view.js?v=parity5';
-import {GomokuView} from './gomoku-view.js?v=parity5';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=rematch4';
+import {Wardrobe} from './wardrobe.js?v=settings7';
+import {portrait} from './appearance.js?v=settings7';
+import {SettingsView} from './settings-view.js?v=settings7';
+import {profile} from './profile.js?v=settings7';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=settings7';
+import {OnlineMatch} from './online-match.js?v=settings7';
+import {CollectionView} from './collection-view.js?v=settings7';
+import {GomokuView} from './gomoku-view.js?v=settings7';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=settings7';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -99,6 +99,7 @@ function draw(){
   }
   if(match){
     match.draw(ctx,performance.now());
+    if(network&&network.started&&profile.network)text(network.latencyText(),520,63,19,'#527363','right');
     scheduleNextFrame();
     return;
   }

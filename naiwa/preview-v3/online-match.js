@@ -1,5 +1,5 @@
-import {profile} from './profile.js?v=rematch4';
-import {skinNames,stoneNames,familyNames} from './appearance.js?v=rematch4';
+import {profile} from './profile.js?v=settings7';
+import {skinNames,stoneNames,familyNames} from './appearance.js?v=settings7';
 /* Host validates and orders all game actions. Peers replay the same commits. */
 export class OnlineMatch {
   constructor(mode, count, game, onChange, room=null) {
@@ -19,6 +19,10 @@ export class OnlineMatch {
     this.waiting=false;
     this.closed=false;
     this.failed=false;
+    this.latencies=new Map();
+    this.pendingPings=new Map();
+    this.lastPing=0;
+    this.pingNonce=0;
     this.message=room?(room.create?'房间码 '+room.code+' · 等待加入':'正在加入房间 '+room.code+'…'):'正在寻找附近的棋手…';
     this.timer=null;
     if(typeof RTCPeerConnection!=='function'){
@@ -68,6 +72,16 @@ export class OnlineMatch {
     if(this.closed)return;
     this.seat=window.NaiqiMatch.identity();
     if(this.seat<0){this.fail('匹配失败，请返回大厅重试');return;}
+    const now=performance.now();
+    if(this.started&&now-this.lastPing>=3000){
+      this.lastPing=now;
+      const peers=this.seat===1?[...this.connected]:[1];
+      for(const peer of peers){
+        const nonce=++this.pingNonce;
+        this.pendingPings.set(peer,{nonce,at:now});
+        this.send(peer,{type:'ping',nonce});
+      }
+    }
     const events=JSON.parse(window.NaiqiMatch.drain()||'[]');
     for(const [kind,id,channel,delivery,body] of events){
       if(kind==='left'){this.fail('对方已离开，本局已结束');return;}
@@ -82,6 +96,14 @@ export class OnlineMatch {
       let data;
       try{data=JSON.parse(body);}catch{continue;}
       if(!data||typeof data!=='object')continue;
+      if(this.started&&(this.seat===1?this.connected.has(id):id===1)&&Number.isSafeInteger(data.nonce)){
+        if(data.type==='ping'){this.send(id,{type:'pong',nonce:data.nonce});continue;}
+        if(data.type==='pong'){
+          const pending=this.pendingPings.get(id);
+          if(pending&&pending.nonce===data.nonce){this.latencies.set(id,{ms:performance.now()-pending.at,at:performance.now()});this.pendingPings.delete(id);}
+          continue;
+        }
+      }
       if(!this.started&&this.seat===1&&data.type==='hello'&&this.connected.has(id)){
         const appearance=this.validAppearance(data.appearance);
         if(appearance){this.roster[id]=appearance;this.maybeStart();}
@@ -131,6 +153,11 @@ export class OnlineMatch {
         this.onChange();
       }
     }
+  }
+  latencyText(){
+    const now=performance.now();
+    const values=[...this.latencies.values()].filter(item=>now-item.at<10000).map(item=>item.ms);
+    return values.length?'延迟 '+Math.round(Math.max(...values))+' ms':'延迟测量中';
   }
   rematch(){
     if(!this.started||!this.game.winner()||this.rematchRequested)return false;
