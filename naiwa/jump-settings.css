@@ -1,0 +1,15 @@
+#jump-settings-open{position:fixed;z-index:20;top:max(14px,env(safe-area-inset-top));right:14px;padding:10px 16px;border:1px solid #b39362;border-radius:12px;background:#fff5dd;color:#493622;font:600 15px system-ui;touch-action:manipulation}
+#jump-settings-overlay[hidden]{display:none}
+#jump-settings-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:rgba(44,38,30,.64);font:16px/1.45 system-ui;color:#392f24}
+#jump-settings-overlay section{width:min(100%,380px);max-height:100%;overflow:auto;box-sizing:border-box;padding:23px;background:#fff7e4;border-radius:18px;box-shadow:0 12px 36px #30271d42}
+#jump-settings-overlay header,#jump-settings-overlay .row,#jump-settings-overlay .settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#jump-settings-overlay h2{font-size:25px;margin:0}#jump-settings-overlay p{font-size:13px;color:#705a42;margin:4px 0 0}
+#jump-settings-overlay button{cursor:pointer;font:600 15px system-ui;color:#48351f}#jump-settings-overlay .close{border:0;background:transparent;padding:10px;color:#67503b}
+#jump-settings-overlay .volume{margin-top:24px;padding:18px 0;border-top:1px solid #e7d8bd;border-bottom:1px solid #e7d8bd}
+#jump-settings-overlay label,#jump-settings-overlay strong{font-weight:700}#jump-settings-overlay output{font-variant-numeric:tabular-nums;color:#6b5130}
+#jump-settings-overlay input[type=range]{display:block;width:100%;margin:15px 0 8px;accent-color:#9b762e}
+#jump-settings-overlay .settings-row{padding:16px 0;border-bottom:1px solid #e7d8bd}
+#jump-settings-overlay [data-option]{min-width:66px;padding:9px 10px;border:1px solid #cbb795;border-radius:10px;background:#fffdf5}
+#jump-settings-overlay [aria-pressed=true]{background:#f5ca60;border-color:#a37e34}
+#jump-settings-overlay .done{width:100%;margin-top:22px;padding:13px;border:0;border-radius:12px;background:#edbb48;color:#392915}
+#jump-settings-overlay button:focus-visible,#jump-settings-open:focus-visible,#jump-settings-overlay input:focus-visible{outline:3px solid #537860;outline-offset:3px}

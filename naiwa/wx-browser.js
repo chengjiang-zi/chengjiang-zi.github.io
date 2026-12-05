@@ -13,13 +13,14 @@
   const prefix = 'weapp-jump:';
   function audio() {
     const a = new Audio();
+    window.jumpAudio.register(a);
     a.onCanplay = fn => a.addEventListener('canplay', fn);
     a.onPlay = fn => a.addEventListener('play', fn);
     a.onEnded = fn => a.addEventListener('ended', fn);
     a.onError = fn => a.addEventListener('error', fn);
     a.seek = t => { try { a.currentTime = t; } catch (_) {} };
     a.stop = () => { a.pause(); a.seek(0); };
-    a.destroy = () => { a.pause(); a.removeAttribute('src'); a.load(); };
+    a.destroy = () => { window.jumpAudio.unregister(a); a.pause(); a.removeAttribute('src'); a.load(); };
     const play = a.play.bind(a); a.play = () => { const p = play(); if (p && p.catch) p.catch(noop); };
     return a;
   }

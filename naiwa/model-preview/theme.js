@@ -1,6 +1,7 @@
 (function () {
   const button = document.getElementById("laugh");
   const sound = new Audio("model-preview/laugh-full.mp3");
+  window.jumpAudio.register(sound);
   // Capture the browser clock before the game installs its timestamp-free frame queue.
   const requestLaughFrame = window.requestAnimationFrame.bind(window);
   const cancelLaughFrame = window.cancelAnimationFrame.bind(window);
