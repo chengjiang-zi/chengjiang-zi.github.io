@@ -6,8 +6,20 @@ document.body.append(milkPanel);
 const field = selector => milkPanel.querySelector(selector);
 const rawTarget = new URLSearchParams(location.search).get('score');
 const target = /^\d{1,9}$/.test(rawTarget) ? Number(rawTarget) : null;
+const resultFaces = ['0005','0053','0204','0590','1136','1165','1168','1318','1567','6a040e71f9b2','8b65f3ff8b38'];
+let remainingFaces = [];
+let previousFace = '1136';
+function nextResultFace() {
+  if (!remainingFaces.length) remainingFaces = resultFaces.slice();
+  const choices = remainingFaces.filter(id => id !== previousFace);
+  const face = choices[Math.floor(Math.random() * choices.length)];
+  remainingFaces.splice(remainingFaces.indexOf(face),1);
+  previousFace = face;
+  return face;
+}
 function openMilkMenu(score, best, play) {
   const finished = score !== null;
+  if (finished) field('article > img').src = 'model-preview/emotes/' + nextResultFace() + '.webp';
   milkPanel.hidden = false;
   field('h1').textContent = finished ? '奶娃的跳跃成绩单' : '奶娃跳一跳';
   field('strong').textContent = finished ? score + ' 分' : '';
