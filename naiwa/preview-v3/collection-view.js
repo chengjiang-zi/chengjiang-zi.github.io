@@ -1,6 +1,6 @@
 import {chooseBotMove} from './bot-collection.js?v=audio9';
 import {drawFrogFrame} from './frog-emote.js?v=audio9';
-import {BattleEmotes} from './battle-emotes.js?v=audio9';
+import {BattleEmotes} from './battle-emotes.js?v=reset11';
 import {profile} from './profile.js?v=audio9';
 import {portrait,drawStone,boardTheme} from './appearance.js?v=audio9';
 import './rules.js?v=audio9';
@@ -159,7 +159,7 @@ export class CollectionView {
   }
  }
  reset(){
-  this.emotes.dispose();
+  this.emotes.clear();
   this.botDue=0;
   this.rules=this.mode==='ludo'?window.createLudo(this.count):window.ClassicRules[this.mode]();
   this.selected=null;this.last=null;this.lastDice=0;

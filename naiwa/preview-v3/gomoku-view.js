@@ -1,4 +1,4 @@
-import {BattleEmotes} from './battle-emotes.js?v=audio9';
+import {BattleEmotes} from './battle-emotes.js?v=reset11';
 import {profile} from './profile.js?v=audio9';
 import {portrait,drawStone,boardTheme} from './appearance.js?v=audio9';
 import {GomokuMatch} from './gomoku-match.js?v=audio9';
@@ -109,7 +109,7 @@ export class GomokuView {
     return null;
   }
   reset(){
-    this.emotes.dispose();
+    this.emotes.clear();
     this.match.dispose();
     this.match=new GomokuMatch(this.bot);
   }

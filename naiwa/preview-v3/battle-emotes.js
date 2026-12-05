@@ -81,10 +81,14 @@ export class BattleEmotes {
     if(seconds>=(state.extended?17.5:12)){this.requested.set(seat,false);this.stop(seat);return 0;}
     return Math.min(139,Math.floor(seconds*8));
   }
-  dispose(){
+  clear(){
     this.cancel();
-    this.disposed=true;
     for(const seat of this.states.keys())this.stop(seat);
+    this.requested.clear();
+  }
+  dispose(){
+    this.clear();
+    this.disposed=true;
     for(const voice of this.voices.values())voice.audio.pause();
   }
 }
