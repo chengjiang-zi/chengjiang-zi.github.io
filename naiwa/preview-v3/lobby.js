@@ -1,14 +1,14 @@
-import {Wardrobe} from './wardrobe.js?v=ui26';
-import {portrait} from './appearance.js?v=ui26';
-import {SettingsView} from './settings-view.js?v=ui26';
-import {profile,saveProfile} from './profile.js?v=ui26';
-import {opponentFor} from './opponents.js?v=ui26';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui26';
-import {OnlineMatch} from './online-match.js?v=ui26';
-import {CollectionView} from './collection-view.js?v=ui26';
-import {GomokuView} from './gomoku-view.js?v=ui26';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui26';
-import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui26';
+import {Wardrobe} from './wardrobe.js?v=ui27';
+import {portrait} from './appearance.js?v=ui27';
+import {SettingsView} from './settings-view.js?v=ui27';
+import {profile,saveProfile} from './profile.js?v=ui27';
+import {opponentFor} from './opponents.js?v=ui27';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=ui27';
+import {OnlineMatch} from './online-match.js?v=ui27';
+import {CollectionView} from './collection-view.js?v=ui27';
+import {GomokuView} from './gomoku-view.js?v=ui27';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=ui27';
+import {C,sticker,dot,t,ticket,ghost,chip,paperBg} from './ui.js?v=ui27';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
@@ -36,14 +36,36 @@ const D=(x,y,r,c,o)=>dot(ctx,x,y,r,c,o);
 const images = {};
 const assetProgress={total:0,settled:0,failed:0};
 const allImages=['icon','laugh',...icons,...Array.from({length:17},(_,i)=>'family_'+String(i).padStart(2,'0')),'grain','mascot','laugh_red','laugh_blue','laugh_gold','laugh_green'];
+let pendingBasics=0, upgradeQueue=[];
+function flushUpgrades(){
+  if(pendingBasics)return;
+  const jobs=upgradeQueue;upgradeQueue=[];
+  for(const job of jobs){
+    const high=new Image();
+    high.onload=()=>{images[job.name]=high;assetProgress.settled++;};
+    high.onerror=()=>{if(job.previewFailed())assetProgress.failed++;assetProgress.settled++;};
+    high.src=job.highPath;
+  }
+}
 function loadImage(name){
   const image=images[name];
   if(image.getAttribute('src'))return;
   const path=name==='grain'?'board_grain':name==='mascot'?'club_mascot':name;
-  assetProgress.total++;
-  image.addEventListener('load',()=>{assetProgress.settled++;},{once:true});
-  image.addEventListener('error',()=>{assetProgress.settled++;assetProgress.failed++;},{once:true});
-  image.src='assets/'+path+(icons.includes(name)||['icon','grain','mascot'].includes(name)?'.png':'.webp');
+  const highPath='assets/'+path+(icons.includes(name)||['icon','grain','mascot'].includes(name)?'.png':'.webp');
+  if(icons.includes(name)){
+    assetProgress.total++;pendingBasics++;
+    const done=()=>{assetProgress.settled++;pendingBasics--;if(!pendingBasics)setTimeout(flushUpgrades,0);};
+    image.onload=done;
+    image.onerror=()=>{assetProgress.failed++;done();};
+    image.src=highPath;return;
+  }
+  assetProgress.total+=2;pendingBasics++;
+  let failed=false;
+  upgradeQueue.push({name,highPath,previewFailed:()=>failed});
+  const done=()=>{assetProgress.settled++;pendingBasics--;if(!pendingBasics)setTimeout(flushUpgrades,0);};
+  image.onload=done;
+  image.onerror=()=>{failed=true;done();};
+  image.src='assets/preview/'+path+'.webp';
 }
 for(const name of allImages)images[name]=new Image();
 for(const name of ['icon','laugh',...icons,'family_00','family_01','family_02','family_03'])loadImage(name);
@@ -73,7 +95,7 @@ function drawAssetProgress(){
   ctx.save();
   if(pending){ctx.fillStyle=C.line;ctx.fillRect(0,0,720,8);ctx.fillStyle=C.matcha;ctx.fillRect(0,0,720*progress,8);}
   ctx.font='17px Milk, sans-serif';ctx.textAlign='right';ctx.fillStyle='#527363';
-  const status=pending?'图片加载中 '+assetProgress.settled+'/'+assetProgress.total:assetProgress.failed?'部分图片加载失败，刷新重试':'图片已加载 · 其他资源按需加载';
+  const status=pending?'图片及高清素材加载中 '+assetProgress.settled+'/'+assetProgress.total:assetProgress.failed?'部分图片加载失败，刷新重试':'图片已加载 · 其他资源按需加载';
   ctx.fillText(status,706,25);
   ctx.restore();
 }

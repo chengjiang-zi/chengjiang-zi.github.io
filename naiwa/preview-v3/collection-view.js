@@ -1,12 +1,12 @@
-import {chooseBotMove} from './bot-collection.js?v=ui26';
-import {drawFrogFrame} from './frog-emote.js?v=ui26';
-import {BattleEmotes} from './battle-emotes.js?v=ui26';
-import {profile} from './profile.js?v=ui26';
-import {playSfx,stopSfx} from './sound.js?v=ui26';
-import {portrait,drawStone,boardTheme} from './appearance.js?v=ui26';
-import './rules.js?v=ui26';
-import './ludo.js?v=ui26';
-import {C,sticker,dot,t,chip,ticket,matchHeader,backBtn,laughBtn} from './ui.js?v=ui26';
+import {chooseBotMove} from './bot-collection.js?v=ui27';
+import {drawFrogFrame} from './frog-emote.js?v=ui27';
+import {BattleEmotes} from './battle-emotes.js?v=ui27';
+import {profile} from './profile.js?v=ui27';
+import {playSfx,stopSfx} from './sound.js?v=ui27';
+import {portrait,drawStone,boardTheme} from './appearance.js?v=ui27';
+import './rules.js?v=ui27';
+import './ludo.js?v=ui27';
+import {C,sticker,dot,t,chip,ticket,matchHeader,backBtn,laughBtn} from './ui.js?v=ui27';
 
 const colors=['#dc6657','#68adf1','#e5bc62','#62b58a'];
 const names={go:'围棋',xiangqi:'象棋',ludo:'飞行棋'};
