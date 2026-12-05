@@ -14318,7 +14318,7 @@ define("game.js", function (require, module, exports) {
                     fillStyle: 2434341,
                     sumScore: !0,
                     opacity: .8
-                }), this.scoreText.obj.position.set(0, 21, -10), this.scoreText.obj.scale.set(1.35, 1.35, 1), this.scoreText.obj.updateMatrix(), this.scoreText.obj.matrixAutoUpdate = !1, this.camera.add(this.scoreText.obj), this.quickText = new a.default("好快！", {
+                }), this.scoreText.obj.position.set(0, 21, -10), this.scoreText.obj.scale.set(1.8, 1.8, 1), this.scoreText.obj.updateMatrix(), this.scoreText.obj.matrixAutoUpdate = !1, this.camera.add(this.scoreText.obj), this.quickText = new a.default("好快！", {
                     fillStyle: 2434341,
                     chinese: !0
                 }), this.quickText.obj.position.set(-13, 18, -10), this.quickText.obj.updateMatrix(), this.quickText.obj.matrixAutoUpdate = !1, this.quickText.obj.visible = !1, this.perfectText = new a.default("很好！", {

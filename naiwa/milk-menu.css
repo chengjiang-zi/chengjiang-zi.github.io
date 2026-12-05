@@ -25,3 +25,6 @@ body:has(#milk-menu:not([hidden])) #laugh-mode{visibility:hidden}
 #jump-assist[aria-pressed=true]{background:#ffc846}
 body:has(#milk-menu:not([hidden])) #jump-assist{visibility:hidden}
 @media(max-width:355px){#jump-assist{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 56px)}}
+
+#laugh-original-clip[hidden]{display:none}
+#laugh-original-clip{position:fixed;z-index:7;right:14px;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 82px);width:min(38vw,160px);height:min(50vh,240px);object-fit:cover;object-position:center bottom;background:#fff;border-radius:20px;box-shadow:0 6px 20px #40332545;pointer-events:none}

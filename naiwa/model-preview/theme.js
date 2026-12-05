@@ -2,6 +2,17 @@
   const button = document.getElementById("laugh");
   const sound = new Audio("model-preview/laugh-button-ready.mp3");
   window.jumpAudio.register(sound);
+  const clip=document.createElement('video');
+  clip.id='laugh-original-clip';clip.muted=true;clip.playsInline=true;clip.setAttribute('playsinline','');clip.preload='none';clip.hidden=true;
+  document.body.appendChild(clip);
+  let clipRequested=false;
+  // This optional, full-resolution clip is requested only after the player starts.
+  window.loadLaughClip=function(){if(clipRequested)return;clipRequested=true;clip.src='model-preview/laugh-original.mp4';clip.preload='auto';clip.load();};
+  function showClip(){
+    if(!clipRequested || clip.readyState<2 || button.getAttribute('aria-pressed')!=='true')return;
+    try{clip.currentTime=Math.min((sound.currentTime||0)+.82,Number.isFinite(clip.duration)?Math.max(.82,clip.duration-.1):Infinity);clip.hidden=false;const result=clip.play();if(result&&result.catch)result.catch(()=>{clip.hidden=true;});}catch(_){clip.hidden=true;}
+  }
+  clip.addEventListener('canplay',()=>{if(clip.hidden&&!sound.paused)showClip();});
   // Capture the browser clock before the game installs its timestamp-free frame queue.
   const requestLaughFrame = window.requestAnimationFrame.bind(window);
   const cancelLaughFrame = window.cancelAnimationFrame.bind(window);
@@ -22,6 +33,7 @@
   function stop() {
     cancelLaughFrame(frame);
     sound.pause();
+    clip.pause();clip.hidden=true;
     if (avatar) { avatar.rotation.x = 0; avatar.scale.set(1,1,1); }
     button.textContent = "大笑";
     button.setAttribute("aria-pressed","false");
@@ -31,6 +43,7 @@
     if (button.getAttribute("aria-pressed")==="true") { stop(); return; }
     button.textContent="停下"; button.setAttribute("aria-pressed","true");
     sound.currentTime = 0;
+    showClip();
     sound.play().catch(error => { if (error.name !== "AbortError") stop(); });
     function animate() {
       const t = sound.currentTime;
