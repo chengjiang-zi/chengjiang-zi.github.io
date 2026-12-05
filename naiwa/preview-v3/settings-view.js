@@ -1,6 +1,6 @@
-import {profile,saveProfile,setVolume,resetAudio} from './profile.js?v=ui22';
-import {updateAudio,configureSfx} from './sound.js?v=ui22';
-import {C,rr,sticker,dot,t,chip,ticket,ghost,paperBg} from './ui.js?v=ui22';
+import {profile,saveProfile,setVolume,resetAudio} from './profile.js?v=ui23';
+import {updateAudio,configureSfx} from './sound.js?v=ui23';
+import {C,rr,sticker,dot,t,chip,ticket,ghost,paperBg} from './ui.js?v=ui23';
 function box(ctx,x,y,w,h,fill,edge='#dfd2ba',r=20){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=1;ctx.stroke();
 }
@@ -20,8 +20,8 @@ export class SettingsView {
    const y=218+i*64,v=profile[key];
    t(ctx,['总音量','背景音乐','游戏音效'][i],58,y+32,23);
    rr(ctx,214,y+17,252,16,8);ctx.fillStyle=C.line;ctx.fill();
-   if(v>0){rr(ctx,214,y+17,Math.max(16,252*v),16,8);ctx.fillStyle=tints[i];ctx.fill();}
-   dot(ctx,214+252*v,y+25,15,C.milk,{lw:3,lift:3});
+   if(v>0){rr(ctx,214,y+17,Math.max(16,126*v),16,8);ctx.fillStyle=tints[i];ctx.fill();}
+   dot(ctx,214+126*v,y+25,15,C.milk,{lw:3,lift:3});
    t(ctx,Math.round(v*100)+'%',476,y+32,21,C.soft);
    sticker(ctx,562,y,100,46,23,v?C.paper:C.berry,{lift:3,lw:2.5});
    t(ctx,v?'静音':'恢复',612,y+31,19,v?C.ink:C.milk,'center');
@@ -46,7 +46,7 @@ export class SettingsView {
  volumeAt(x,y){
   for(const [i,key] of ['master','music','sfx'].entries()){
    const top=218+i*64;
-   if(x>=200&&x<=480&&y>=top&&y<=top+48){setVolume(key,(x-214)/252);updateAudio();return true;}
+   if(x>=200&&x<=480&&y>=top&&y<=top+48){setVolume(key,(x-214)/126);updateAudio();return true;}
   }
   return false;
  }

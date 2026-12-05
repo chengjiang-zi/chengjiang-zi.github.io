@@ -6,7 +6,7 @@ if(typeof saved!=='object'||Array.isArray(saved))saved={};
 export const profile={...defaults,...saved};
 for(const name of ['master','music','sfx']){
   if(typeof profile[name]!=='number'||!Number.isFinite(profile[name]))profile[name]=defaults[name];
-  else profile[name]=Math.max(0,Math.min(1,profile[name]));
+  else profile[name]=Math.max(0,Math.min(2,profile[name]));
 }
 for(const name of ['motion','network','musicRandom'])if(typeof profile[name]!=='boolean')profile[name]=defaults[name];
 const validChoices={
@@ -19,6 +19,6 @@ for(const [name,values] of Object.entries(validChoices))if(!values.includes(prof
 export function saveProfile(){try{localStorage.setItem(key,JSON.stringify(profile));}catch{}}
 export function setVolume(key,value){
   if(!['master','music','sfx'].includes(key))return;
-  profile[key]=Math.max(0,Math.min(1,Number(value)||0));saveProfile();
+  profile[key]=Math.max(0,Math.min(2,Number(value)||0));saveProfile();
 }
 export function resetAudio(){for(const k of ['master','music','sfx'])profile[k]=defaults[k];saveProfile();}

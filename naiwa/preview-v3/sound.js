@@ -1,4 +1,15 @@
-import {profile} from './profile.js?v=ui22';
+import {profile} from './profile.js?v=ui23';
+let audioContext=null;
+const gains=new WeakMap();
+function setGain(audio,value){
+  const gain=gains.get(audio);
+  if(gain){audio.volume=1;gain.gain.value=Math.max(0,Math.min(4,value));}
+  else audio.volume=Math.max(0,Math.min(1,value));
+}
+function attachGain(audio){
+  if(!audioContext||gains.has(audio))return;
+  try{const source=audioContext.createMediaElementSource(audio),gain=audioContext.createGain();source.connect(gain);gain.connect(audioContext.destination);gains.set(audio,gain);}catch(_){}
+}
 const music=new Audio();
 music.preload='none';
 music.loop=true;
@@ -12,7 +23,7 @@ for(const id of ['stone_place','round_win','round_end']){
   effects[id]={audio,ready:false,priming:false,serial:0};
 }
 export function updateAudio(){
-  music.volume=Math.max(0,Math.min(1,profile.master*profile.music));
+  attachGain(music);setGain(music,profile.master*profile.music);
 }
 export function playMusic(channel){
   const selected=channel==='battle'?profile.musicBattle:profile.musicMenu;
@@ -38,6 +49,9 @@ function musicChannel(){return channel;}
 function setChannel(value){channel=value;}
 export function unlockAudio(){
   started=true;
+  if(!audioContext){try{const Context=window.AudioContext||window.webkitAudioContext;if(Context)audioContext=new Context();}catch(_){}}
+  if(audioContext&&audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+  updateAudio();
   if(current&&music.paused)music.play().catch(()=>{});
   for(const effect of Object.values(effects)){
     if(effect.ready||effect.priming||!effect.audio.paused)continue;
@@ -53,7 +67,7 @@ export function unlockAudio(){
   }
 }
 export function configureSfx(audio){
-  audio.volume=Math.max(0,Math.min(1,profile.master*profile.sfx));
+  attachGain(audio);setGain(audio,profile.master*profile.sfx);
   return audio;
 }
 export function playSfx(id){

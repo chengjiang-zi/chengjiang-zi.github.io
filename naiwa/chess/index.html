@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<base href="../preview-v3/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>奶棋</title>
+<style>
+@font-face{font-family:Milk;src:url(assets/milk-web.ttf);font-display:swap}
+html,body{margin:0;width:100%;height:100%;background:#fff8ed;overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#room-dialog{position:fixed;inset:0;display:grid;place-items:center;background:#4a3423b3;padding:20px;color:#4a3423;font:16px Milk,sans-serif;z-index:10}
+#room-dialog[hidden]{display:none}#room-dialog section{width:min(100%,360px);box-sizing:border-box;background:#fffaf0;padding:26px;border:3px solid #4a3423;border-radius:28px;box-shadow:0 6px 0 #4a3423}
+#room-dialog h2{margin:0 0 10px;font-family:Milk,sans-serif}#room-dialog p{line-height:1.5}
+#room-mode{background:#fff3df;border:2px dashed #ecd9b8;border-radius:16px;padding:8px 12px}
+#room-dialog label{font-weight:700}
+#room-dialog input{box-sizing:border-box;width:100%;margin-top:6px;padding:13px 16px;font:20px Milk,sans-serif;color:#4a3423;background:#fff3df;border:3px solid #4a3423;border-radius:18px;outline:none}
+#room-dialog input:focus{border-color:#3e7454;box-shadow:0 0 0 4px #f7c75a}
+#room-dialog button{font:16px Milk,sans-serif;font-weight:700;padding:12px 18px;border:3px solid #4a3423;border-radius:999px;box-shadow:0 6px 0 #4a3423;cursor:pointer;transition:transform .08s,box-shadow .08s}
+#room-dialog button:active{transform:translateY(4px);box-shadow:0 2px 0 #4a3423}
+#create-room{background:#f7c75a;color:#4a3423}
+#join-room{background:#62a274;color:#fff}#join-room:hover{background:#3e7454}
+#room-dialog .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#room-dialog #cancel-room{background:transparent;color:#4a3423;border-style:dashed;box-shadow:none}
+#room-error{color:#f08b7b;font-weight:700;min-height:1.4em}
+#loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#4a3423;font:18px Milk,sans-serif;background:#fff3df;padding:24px}#loading[hidden]{display:none}
+#loading p{margin:6px auto;padding:14px 22px;background:#fffaf0;border:3px solid #4a3423;border-radius:24px;box-shadow:0 6px 0 #4a3423}
+#loading p[hidden]{display:none}
+#bot-dialog{position:fixed;inset:0;display:grid;place-items:center;background:#4a3423b3;padding:18px;color:#4a3423;font:16px Milk,sans-serif;z-index:10}
+#bot-dialog[hidden]{display:none}#bot-dialog section{width:min(100%,390px);max-height:90vh;max-height:90dvh;overflow:auto;box-sizing:border-box;background:#fffaf0;padding:24px;border:3px solid #4a3423;border-radius:28px;box-shadow:0 6px 0 #4a3423}
+#bot-dialog h2{margin:0;font-size:24px}#bot-dialog p{color:#705b42;line-height:1.5;margin:8px 0 18px}
+#bot-dialog .opponents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#bot-dialog .opponent{min-width:0;padding:10px 4px;border:2px solid #ecd9b8;border-radius:18px;background:#fff3df;color:#4a3423;font:inherit;cursor:pointer}
+#bot-dialog .opponent img{display:block;width:100%;height:72px;object-fit:contain}#bot-dialog .opponent strong,#bot-dialog .opponent small{display:block}#bot-dialog .opponent small{margin-top:3px;color:#705b42}
+#bot-dialog .opponent:focus-visible,#bot-dialog .cancel:focus-visible{outline:3px solid #527363;outline-offset:2px}
+#bot-dialog .cancel{margin-top:16px;padding:10px 4px;border:0;background:none;color:#57442f;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="loading" role="status"><p>奶棋正在加载…</p><p id="loading-help" hidden>加载遇到问题，请刷新页面或在系统浏览器打开。</p></div>
+<script>
+(function(){
+ var help=document.getElementById('loading-help');
+ window.addEventListener('error',function(){help.hidden=false});
+ window.addEventListener('unhandledrejection',function(){help.hidden=false});
+ setTimeout(function(){if(!document.getElementById('loading').hidden)help.hidden=false},10000);
+})();
+</script>
+<div id="room-dialog" role="dialog" aria-modal="true" aria-labelledby="room-title" hidden>
+ <section><h2 id="room-title">邀请好友</h2><p id="room-mode"></p>
+ <p>创建房间后，把 6 位房间码告诉朋友。双方选择相同棋种和人数。</p>
+ <label for="room-code">房间码</label><input id="room-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="输入 6 位房间码">
+ <p id="room-error" role="status"></p><div class="actions"><button id="create-room">创建房间</button><button id="join-room">加入房间</button><button class="cancel" id="cancel-room">返回</button></div></section>
+</div>
+<div id="bot-dialog" role="dialog" aria-modal="true" aria-labelledby="bot-title" hidden>
+ <section><h2 id="bot-title">选择对手</h2><p id="bot-mode"></p>
+ <div class="opponents">
+  <button class="opponent" data-bot="mouse"><img src="assets/family_03.webp" alt=""><strong>奶鼠</strong><small>入门</small></button>
+  <button class="opponent" data-bot="frog"><img src="assets/family_00.webp" alt=""><strong>奶娃</strong><small>进阶</small></button>
+  <button class="opponent" data-bot="egg"><img src="assets/family_02.webp" alt=""><strong>奶蛋</strong><small>挑战</small></button>
+ </div><button class="cancel" id="cancel-bot">返回</button></section>
+</div>
+<canvas id="lobby"   aria-label="奶棋大厅"></canvas>
+<script>
+window.loadPeer = (function(){
+ var pending=null;
+ return function(){
+  if(window.Peer)return Promise.resolve();
+  if(pending)return pending;
+  pending=new Promise(function(resolve,reject){
+   var script=document.createElement('script');script.src='peerjs.min.js';
+   script.onload=resolve;
+   script.onerror=function(){script.remove();pending=null;reject(new Error('无法加载联机组件'))};
+   document.head.appendChild(script);
+  });
+  return pending;
+ };
+})();
+</script>
+<script src="matchmaking.js?v=ui23"></script>
+<script type="module" src="lobby.js?v=ui23"></script>
+</body>
+</html>
+
