@@ -1,12 +1,12 @@
-import {Wardrobe} from './wardrobe.js?v=settings7';
-import {portrait} from './appearance.js?v=settings7';
-import {SettingsView} from './settings-view.js?v=settings7';
-import {profile} from './profile.js?v=settings7';
-import {playMusic,unlockAudio,configureSfx} from './sound.js?v=settings7';
-import {OnlineMatch} from './online-match.js?v=settings7';
-import {CollectionView} from './collection-view.js?v=settings7';
-import {GomokuView} from './gomoku-view.js?v=settings7';
-import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=settings7';
+import {Wardrobe} from './wardrobe.js?v=emote8';
+import {portrait} from './appearance.js?v=emote8';
+import {SettingsView} from './settings-view.js?v=emote8';
+import {profile} from './profile.js?v=emote8';
+import {playMusic,unlockAudio,configureSfx} from './sound.js?v=emote8';
+import {OnlineMatch} from './online-match.js?v=emote8';
+import {CollectionView} from './collection-view.js?v=emote8';
+import {GomokuView} from './gomoku-view.js?v=emote8';
+import {FrogEmote, drawFrogFrame} from './frog-emote.js?v=emote8';
 
 const canvas = document.querySelector('#lobby');
 const ctx = canvas.getContext('2d');
