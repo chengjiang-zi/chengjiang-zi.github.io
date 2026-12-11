@@ -23817,6 +23817,23 @@ const YinduRenderChannels = Object.freeze({
       animation:dock-cloud-drift 18s ease-in-out infinite alternate;
       will-change:transform, opacity;
     }
+    .dock-lilies-fg, .dock-lilies-bank {
+      position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+      filter:saturate(.58) brightness(.94); pointer-events:none; user-select:none;
+      will-change:transform;
+    }
+    .dock-lilies-fg {
+      -webkit-mask-image:radial-gradient(ellipse 14% 16% at 91% 88%, #000 0%, #000 46%, transparent 100%);
+      mask-image:radial-gradient(ellipse 14% 16% at 91% 88%, #000 0%, #000 46%, transparent 100%);
+      transform-origin:91% 100%;
+      animation:dock-lily-breeze 11s ease-in-out infinite;
+    }
+    .dock-lilies-bank {
+      -webkit-mask-image:radial-gradient(ellipse 6.5% 11% at 52.5% 71%, #000 0%, #000 42%, transparent 100%);
+      mask-image:radial-gradient(ellipse 6.5% 11% at 52.5% 71%, #000 0%, #000 42%, transparent 100%);
+      transform-origin:52% 81%;
+      animation:dock-lily-breeze-soft 13s ease-in-out -3.5s infinite;
+    }
     @keyframes dock-breathe {
       0% { transform:scale(1.012) translate3d(0, 0, 0); }
       100% { transform:scale(1.036) translate3d(-0.45%, -0.3%, 0); }
@@ -23826,12 +23843,24 @@ const YinduRenderChannels = Object.freeze({
       50% { opacity:.62; }
       100% { transform:translate3d(2.0%, -0.3%, 0) scale(1.04); opacity:.46; }
     }
+    @keyframes dock-lily-breeze {
+      0%, 34%, 72%, 100% { transform:skewX(0deg) rotate(0deg); }
+      44% { transform:skewX(-1.35deg) rotate(-0.45deg); }
+      53% { transform:skewX(0.85deg) rotate(0.28deg); }
+      62% { transform:skewX(-0.5deg) rotate(-0.15deg); }
+    }
+    @keyframes dock-lily-breeze-soft {
+      0%, 38%, 74%, 100% { transform:skewX(0deg) rotate(0deg); }
+      48% { transform:skewX(-1.05deg) rotate(-0.32deg); }
+      57% { transform:skewX(0.65deg) rotate(0.2deg); }
+      66% { transform:skewX(-0.35deg) rotate(-0.1deg); }
+    }
     #dock-fx {
       position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
       image-rendering:pixelated; pointer-events:none; user-select:none;
     }
     @media (prefers-reduced-motion: reduce) {
-      .dock-stage-layer, .dock-clouds { animation:none; transform:none; }
+      .dock-stage-layer, .dock-clouds, .dock-lilies-fg, .dock-lilies-bank { animation:none; transform:none; }
     }
     .dock-lockup {
       position:absolute; top:13%; right:8%; width:30%; text-align:center; pointer-events:none;
@@ -23939,6 +23968,8 @@ const YinduRenderChannels = Object.freeze({
     <div class="dock-stage-layer" aria-hidden="true">
       <img class="dock-background" src="{{yindu:sprite:title-river-art}}" width="1456" height="816" alt="">
       <img class="dock-clouds" src="{{yindu:sprite:title-river-art}}" width="1456" height="816" alt="">
+      <img class="dock-lilies-bank" src="{{yindu:sprite:title-river-art}}" width="1456" height="816" alt="">
+      <img class="dock-lilies-fg" src="{{yindu:sprite:title-river-art}}" width="1456" height="816" alt="">
       <canvas id="dock-fx" width="480" height="270" aria-hidden="true"></canvas>
     </div>
     <div class="dock-lockup">
@@ -24004,6 +24035,17 @@ const YinduRenderChannels = Object.freeze({
         inRefl
       };
     });
+
+    // 3) Occasional drifting crimson spider-lily petals
+    const petals = Array.from({ length: 4 }, (_, i) => ({
+      x: i < 2 ? (388 + rand() * 78) : (234 + rand() * 34),
+      y: i < 2 ? (212 + rand() * 44) : (168 + rand() * 36),
+      vx: -0.008 - rand() * 0.007,
+      vy: 0.004 + rand() * 0.006,
+      phase: rand() * Math.PI * 2,
+      freq: 0.0018 + rand() * 0.0014,
+      fromFg: i < 2
+    }));
 
     function drawLanternFlicker(now, density) {
       const slow = 0.5 + 0.5 * Math.sin(now * 0.0019);
@@ -24097,6 +24139,22 @@ const YinduRenderChannels = Object.freeze({
             ? "rgba(255, 234, 190, " + (pulse * 0.88).toFixed(3) + ")"
             : "rgba(255, 212, 200, " + (pulse * 0.78).toFixed(3) + ")";
           ctx.fillRect(sx, sy, f.size, f.size);
+        }
+
+        // Occasional drifting crimson petals
+        const pCount = Math.ceil(petals.length * density);
+        for (let i = 0; i < pCount; i++) {
+          const p = petals[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt + Math.sin(now * p.freq + p.phase) * 0.008 * dt;
+          if (p.y > H + 4 || p.x < 180) {
+            p.x = p.fromFg ? (392 + rand() * 76) : (236 + rand() * 34);
+            p.y = p.fromFg ? (206 + rand() * 38) : (166 + rand() * 32);
+          }
+          const sway = Math.sin(now * p.freq + p.phase);
+          const alpha = (0.35 + 0.45 * (0.5 + 0.5 * sway)) * density;
+          ctx.fillStyle = "rgba(222, 68, 84, " + alpha.toFixed(3) + ")";
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), sway > 0 ? 2 : 1, sway > 0 ? 1 : 2);
         }
       }
       rafId = requestAnimationFrame(tick);
