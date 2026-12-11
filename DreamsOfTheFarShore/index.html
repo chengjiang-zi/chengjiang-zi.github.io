@@ -23971,40 +23971,6 @@ const YinduRenderChannels = Object.freeze({
       cool: i % 3 === 0
     }));
 
-    // 3) Soft horizontal mist bands over the river
-    const mists = Array.from({ length: 4 }, (_, i) => ({
-      x: rand() * W,
-      y: 142 + i * 24 + rand() * 8,
-      w: 96 + Math.floor(rand() * 84),
-      h: 4 + (i % 2) * 2,
-      speed: 0.006 + rand() * 0.007,
-      alpha: 0.035 + rand() * 0.025
-    }));
-
-    // 4) Distant drifting pixel clouds in the upper sky (parallax speeds)
-    const clouds = [
-      { x: 24,  y: 22, w: 94,  h: 12, speed: 0.0026, alpha: 0.095, rim: 0.07 },
-      { x: 175, y: 16, w: 118, h: 14, speed: 0.0020, alpha: 0.080, rim: 0.06 },
-      { x: 330, y: 34, w: 86,  h: 10, speed: 0.0034, alpha: 0.075, rim: 0.05 },
-      { x: 88,  y: 54, w: 106, h: 11, speed: 0.0038, alpha: 0.085, rim: 0.06 },
-      { x: 256, y: 66, w: 92,  h: 9,  speed: 0.0045, alpha: 0.070, rim: 0.045 },
-      { x: 405, y: 48, w: 78,  h: 9,  speed: 0.0031, alpha: 0.065, rim: 0.045 }
-    ];
-
-    function drawPixelCloud(c, density) {
-      const x = Math.round(c.x), y = Math.round(c.y), w = c.w, h = c.h;
-      const bodyA = (c.alpha * density).toFixed(3);
-      const rimA = (c.rim * density).toFixed(3);
-      // Stepped pixel cloud silhouette (4 tiers)
-      ctx.fillStyle = "rgba(182, 198, 218, " + rimA + ")";
-      ctx.fillRect(x + Math.round(w * 0.22), y, Math.round(w * 0.42), 2);
-      ctx.fillRect(x + Math.round(w * 0.12), y + 2, Math.round(w * 0.64), 2);
-      ctx.fillStyle = "rgba(116, 128, 152, " + bodyA + ")";
-      ctx.fillRect(x + Math.round(w * 0.08), y + 3, Math.round(w * 0.78), Math.max(2, Math.round(h * 0.35)));
-      ctx.fillRect(x, y + Math.round(h * 0.45), w, Math.max(2, Math.round(h * 0.38)));
-      ctx.fillRect(x + Math.round(w * 0.10), y + Math.round(h * 0.78), Math.round(w * 0.80), 2);
-    }
-
     function drawLanternFlicker(now, density) {
       // Natural oil-lamp multi-frequency micro-flicker
       const slow = 0.5 + 0.5 * Math.sin(now * 0.0017);
@@ -24049,23 +24015,8 @@ const YinduRenderChannels = Object.freeze({
       ctx.clearRect(0, 0, W, H);
       const density = getDensity();
       if (density > 0) {
-        // Distant drifting clouds
-        for (const c of clouds) {
-          c.x += c.speed * dt;
-          if (c.x > W + 16) c.x = -c.w - 16;
-          drawPixelCloud(c, density);
-        }
-
         // Subtle lantern light & shadow flicker
         drawLanternFlicker(now, density);
-
-        // Mist bands
-        for (const m of mists) {
-          m.x += m.speed * dt;
-          if (m.x > W + 20) m.x = -m.w - 10;
-          ctx.fillStyle = "rgba(218, 206, 200, " + (m.alpha * density).toFixed(3) + ")";
-          ctx.fillRect(Math.round(m.x), Math.round(m.y), m.w, m.h);
-        }
 
         // River glints
         const gCount = Math.ceil(glints.length * density);
