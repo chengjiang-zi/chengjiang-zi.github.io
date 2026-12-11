@@ -239,17 +239,27 @@ html[data-touch] dialog button{min-height:44px;touch-action:manipulation}
   background: var(--px-active) !important;
   box-shadow: inset 0 0 0 2px var(--px-outline), inset 0 0 0 4px var(--px-edge-bright) !important;
 }
-#game-settings-trigger {
+#game-toolbar #game-settings-trigger {
   width: 40px !important;
   height: 40px !important;
   min-height: 40px !important;
   padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   background: #241820e6 !important;
 }
-html[data-touch] #game-settings-trigger {
+#game-toolbar #game-settings-trigger svg {
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  display: block !important;
+}
+html[data-touch] #game-toolbar #game-settings-trigger {
   width: 44px !important;
   height: 44px !important;
   min-height: 44px !important;
+  padding: 0 !important;
 }
 
 #game-settings {
