@@ -23801,6 +23801,20 @@ const YinduRenderChannels = Object.freeze({
     .dock-background {
       position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
       filter:saturate(.58) brightness(.94); pointer-events:none; user-select:none;
+      transform-origin:42% 54%;
+      animation:dock-breathe 22s ease-in-out infinite alternate;
+      will-change:transform;
+    }
+    @keyframes dock-breathe {
+      0% { transform:scale(1.015) translate3d(0, 0, 0); }
+      100% { transform:scale(1.045) translate3d(-0.6%, -0.4%, 0); }
+    }
+    #dock-fx {
+      position:absolute; inset:0; width:100%; height:100%;
+      image-rendering:pixelated; pointer-events:none; user-select:none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dock-background { animation:none; transform:none; }
     }
     .dock-lockup {
       position:absolute; top:13%; right:8%; width:30%; text-align:center; pointer-events:none;
@@ -23906,6 +23920,7 @@ const YinduRenderChannels = Object.freeze({
 
   <nav id="start-screen" aria-label="引渡 · 彼岸旧梦" hidden>
     <img class="dock-background" src="{{yindu:sprite:title-river-art}}" width="1456" height="816" alt="">
+    <canvas id="dock-fx" width="480" height="270" aria-hidden="true"></canvas>
     <div class="dock-lockup">
       <h1><img class="dock-title" src="{{yindu:sprite:title-calligraphy}}" alt="引渡"></h1>
       <p class="dock-pixel-subtitle">彼岸旧梦</p>
@@ -23915,6 +23930,136 @@ const YinduRenderChannels = Object.freeze({
       <button class="dock-hit" id="dock-settings" type="button" aria-haspopup="dialog">设置</button>
     </div>
   </nav>
+  <script>
+  (() => {
+    const nav = document.getElementById("start-screen");
+    const canvas = document.getElementById("dock-fx");
+    if (!nav || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = 480, H = 270;
+    const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    // Seeded pseudo-random for consistent, tasteful composition
+    let seed = 20261211;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    // 1) Warm lantern fireflies / drifting embers
+    const fireflies = Array.from({ length: 28 }, (_, i) => ({
+      x: rand() * W,
+      y: 24 + rand() * (H - 36),
+      vx: -0.004 - rand() * 0.008,
+      vy: -0.006 - rand() * 0.014,
+      swayAmp: 3 + rand() * 8,
+      swayFreq: 0.0007 + rand() * 0.0011,
+      phase: rand() * Math.PI * 2,
+      blinkFreq: 0.0014 + rand() * 0.0022,
+      size: i % 4 === 0 ? 2 : 1,
+      warm: i % 5 !== 0
+    }));
+
+    // 2) Subtle water shimmer glints in lower river area
+    const glints = Array.from({ length: 18 }, (_, i) => ({
+      x: 18 + rand() * (W * 0.72),
+      y: 168 + rand() * 88,
+      w: 3 + Math.floor(rand() * 7),
+      speed: 0.003 + rand() * 0.006,
+      phase: rand() * Math.PI * 2,
+      freq: 0.0012 + rand() * 0.0018,
+      cool: i % 3 === 0
+    }));
+
+    // 3) Soft horizontal mist bands over the river
+    const mists = Array.from({ length: 4 }, (_, i) => ({
+      x: rand() * W,
+      y: 142 + i * 24 + rand() * 8,
+      w: 96 + Math.floor(rand() * 84),
+      h: 4 + (i % 2) * 2,
+      speed: 0.006 + rand() * 0.007,
+      alpha: 0.035 + rand() * 0.025
+    }));
+
+    let rafId = 0, lastNow = 0;
+
+    function getDensity() {
+      const s = window.parent?.yinduSettings?.get?.();
+      if (prefersReduced.matches || s?.reducedMotion || s?.particles === "off") return 0;
+      if (s?.particles === "low") return 0.45;
+      return 1;
+    }
+
+    function tick(now) {
+      rafId = 0;
+      if (nav.hidden) return;
+      const dt = lastNow ? Math.min(64, now - lastNow) : 16;
+      lastNow = now;
+
+      ctx.clearRect(0, 0, W, H);
+      const density = getDensity();
+      if (density > 0) {
+        // Mist bands
+        for (const m of mists) {
+          m.x += m.speed * dt;
+          if (m.x > W + 20) m.x = -m.w - 10;
+          ctx.fillStyle = "rgba(218, 206, 200, " + (m.alpha * density).toFixed(3) + ")";
+          ctx.fillRect(Math.round(m.x), Math.round(m.y), m.w, m.h);
+        }
+
+        // River glints
+        const gCount = Math.ceil(glints.length * density);
+        for (let i = 0; i < gCount; i++) {
+          const g = glints[i];
+          g.x += g.speed * dt;
+          if (g.x > W * 0.78) g.x = 12;
+          const a = (0.12 + 0.28 * (0.5 + 0.5 * Math.sin(now * g.freq + g.phase)));
+          ctx.fillStyle = g.cool
+            ? "rgba(184, 218, 240, " + a.toFixed(3) + ")"
+            : "rgba(255, 224, 178, " + a.toFixed(3) + ")";
+          ctx.fillRect(Math.round(g.x), Math.round(g.y), g.w, 1);
+        }
+
+        // Lantern fireflies / embers
+        const fCount = Math.ceil(fireflies.length * density);
+        for (let i = 0; i < fCount; i++) {
+          const f = fireflies[i];
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+          if (f.y < -6) { f.y = H + 4; f.x = rand() * W; }
+          if (f.x < -6) f.x = W + 4;
+          const sx = Math.round(f.x + Math.sin(now * f.swayFreq + f.phase) * f.swayAmp);
+          const sy = Math.round(f.y);
+          const pulse = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(now * f.blinkFreq + f.phase));
+          if (f.size === 2) {
+            ctx.fillStyle = f.warm
+              ? "rgba(255, 194, 120, " + (pulse * 0.28).toFixed(3) + ")"
+              : "rgba(168, 216, 255, " + (pulse * 0.24).toFixed(3) + ")";
+            ctx.fillRect(sx - 1, sy - 1, 4, 4);
+          }
+          ctx.fillStyle = f.warm
+            ? "rgba(255, 234, 190, " + (pulse * 0.88).toFixed(3) + ")"
+            : "rgba(220, 242, 255, " + (pulse * 0.78).toFixed(3) + ")";
+          ctx.fillRect(sx, sy, f.size, f.size);
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function syncLoop() {
+      if (!nav.hidden && !rafId) {
+        lastNow = 0;
+        rafId = requestAnimationFrame(tick);
+      } else if (nav.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    new MutationObserver(syncLoop).observe(nav, { attributes: true, attributeFilter: ["hidden"] });
+    syncLoop();
+  })();
+  </:script>
 
   <div id="prompt" hidden>E / Space / Enter　交谈</div>
 
