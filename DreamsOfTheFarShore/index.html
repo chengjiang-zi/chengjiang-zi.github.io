@@ -23875,32 +23875,58 @@ const YinduRenderChannels = Object.freeze({
       letter-spacing:.42em; color:#c4b398; text-shadow:0 1px #161521;
     }
     .dock-actions {
-      position:absolute; top:62%; right:12%; width:22%; display:grid; gap:.60cqw;
+      position:absolute; top:55%; right:11%; width:24%; display:grid; gap:.85cqw;
     }
     .dock-hit {
-      position:relative; display:flex; justify-content:center; align-items:center; gap:.45em;
-      min-height:max(32px,3.95cqw); padding:.25em .75em; cursor:pointer;
-      color:#e7d3af; background:#1e141cd9; border:0; border-radius:0;
-      box-shadow:inset 0 0 0 2px #150d14, inset 0 0 0 4px #9e7552cc;
-      mask:var(--pixel-ui-button-mask); -webkit-mask:var(--pixel-ui-button-mask);
-      font:400 clamp(12px,round(down, 2.05cqw, 12px),24px)/1 var(--pixel-ui-font);
-      letter-spacing:.08em; text-shadow:0 1px 0 #150d14;
-      transition:background .12s steps(2), color .12s steps(2), transform .08s steps(2);
+      position:relative; display:flex; justify-content:center; align-items:center; gap:.5em;
+      min-height:max(40px,4.5cqw); padding:.42em 1.05em; cursor:pointer;
+      color:#edd9b6; background:#22151ee8; border:0; border-radius:0;
+      box-shadow:
+        inset 0 0 0 3px #120a11,
+        inset 0 0 0 7px #b88456,
+        inset 0 0 0 9px #180e15;
+      clip-path:polygon(
+        0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0,
+        calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+        100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px),
+        calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px),
+        3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px)
+      );
+      filter:drop-shadow(0 3px 0 #120a11cc);
+      font:400 clamp(13px,round(down, 2.05cqw, 12px),24px)/1.1 var(--pixel-ui-font);
+      letter-spacing:.1em; text-shadow:0 2px 0 #120a11;
+      transition:background .12s steps(2), color .12s steps(2), transform .12s steps(3), filter .12s steps(2);
     }
     .dock-hit::before, .dock-hit::after {
-      content:"◆"; font-size:.55em; color:#f7cb72; opacity:0; transition:opacity .12s steps(2);
+      content:"◆"; font-size:.55em; color:#f7cb72; opacity:0;
+      transform:scale(.6);
+      transition:opacity .12s steps(2), transform .12s steps(2);
     }
     .dock-hit:hover,
     .dock-hit:is(:focus-visible,[data-selected]) {
-      color:#fff0d0; background:#3b242df0; outline:none;
-      box-shadow:inset 0 0 0 2px #150d14, inset 0 0 0 4px #f3c18c;
+      color:#fff4da; background:#462a34f6; outline:none;
+      transform:translateX(-4px) scale(1.03);
+      box-shadow:
+        inset 0 0 0 3px #120a11,
+        inset 0 0 0 7px #f5c892,
+        inset 0 0 0 9px #26151f;
+      filter:drop-shadow(0 4px 0 #120a11e6) drop-shadow(0 0 8px #f5c89255);
     }
     .dock-hit:hover::before, .dock-hit:hover::after,
     .dock-hit:is(:focus-visible,[data-selected])::before,
     .dock-hit:is(:focus-visible,[data-selected])::after {
       opacity:1;
+      transform:scale(1);
+      animation:dock-diamond-pulse 1.4s steps(3) infinite alternate;
     }
-    .dock-hit:active { transform:translateY(1px); }
+    @keyframes dock-diamond-pulse {
+      0% { color:#f7cb72; transform:scale(1); }
+      100% { color:#fff4da; transform:scale(1.2); }
+    }
+    .dock-hit:active { transform:translateX(-2px) translateY(2px) scale(.99); }
+    @container(max-width:500px) {
+      .dock-actions { top:54%; width:32%; right:8%; }
+    }
     @container(max-width:500px) {
       .dock-actions { top:62%; width:24%; right:11%; }
     }
@@ -23977,6 +24003,7 @@ const YinduRenderChannels = Object.freeze({
       <p class="dock-pixel-subtitle">彼岸旧梦</p>
     </div>
     <div class="dock-actions">
+      <button class="dock-hit" id="dock-continue" type="button" hidden>继续游戏</button>
       <button class="dock-hit" id="dock-start" type="button">开始游戏</button>
       <button class="dock-hit" id="dock-settings" type="button" aria-haspopup="dialog">设置</button>
     </div>
@@ -34053,14 +34080,41 @@ function requestOpeningWake() {
     startRiverAudio();
   } else startWake();
 }
-startButton.addEventListener("click",requestOpeningWake);
-
+const dockContinue = startScreen.querySelector("#dock-continue");
 const dockSettings = startScreen.querySelector("#dock-settings");
-let dockSelection = "start";
+const hasSavedProgress = Boolean(parent !== window && parent.yinduHasCheckpoint?.());
+if (dockContinue) dockContinue.hidden = !hasSavedProgress;
+if (hasSavedProgress) startButton.textContent = "重新开始";
+let dockSelection = hasSavedProgress ? "continue" : "start";
+
+function visibleDockItems() {
+  return [
+    [dockContinue, "continue"],
+    [startButton, "start"],
+    [dockSettings, "settings"]
+  ].filter(([btn]) => btn && !btn.hidden);
+}
 
 function renderDock() {
-  startButton.toggleAttribute("data-selected",dockSelection==="start");
-  dockSettings.toggleAttribute("data-selected",dockSelection==="settings");
+  if (dockContinue) dockContinue.toggleAttribute("data-selected", dockSelection === "continue");
+  startButton.toggleAttribute("data-selected", dockSelection === "start");
+  dockSettings.toggleAttribute("data-selected", dockSelection === "settings");
+}
+
+function continueSavedGame() {
+  if (phase !== "title") return;
+  dockSelection = "continue";
+  renderDock();
+  parent.yinduLibraryAudio?.begin?.();
+  parent.yinduLibraryAudio?.ui?.("click");
+  parent.yinduContinueCheckpoint?.();
+}
+
+function startFreshGame() {
+  parent.yinduLibraryAudio?.begin?.();
+  parent.yinduLibraryAudio?.ui?.("click");
+  if (hasSavedProgress) parent.yinduClearCheckpoint?.();
+  requestOpeningWake();
 }
 
 function openDockSettings() {
@@ -34069,35 +34123,53 @@ function openDockSettings() {
   parent.yinduOpenTitleSettings(dockSettings);
 }
 
-dockSettings.addEventListener("click",openDockSettings);
-for (const [button,choice] of [[startButton,"start"],[dockSettings,"settings"]]) {
-  button.addEventListener("focus",() => {
+dockContinue?.addEventListener("click", continueSavedGame);
+startButton.addEventListener("click", startFreshGame);
+dockSettings.addEventListener("click", openDockSettings);
+
+for (const [button, choice] of [[dockContinue, "continue"], [startButton, "start"], [dockSettings, "settings"]]) {
+  if (!button) continue;
+  button.addEventListener("focus", () => {
     if (dockSelection !== choice) {
       dockSelection = choice;
       renderDock();
+      parent.yinduLibraryAudio?.ui?.("toggle");
     }
   });
-  button.addEventListener("pointerenter",event => {
-    if (event.pointerType !== "touch") button.focus({preventScroll:true});
+  button.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "touch") {
+      if (dockSelection !== choice) {
+        dockSelection = choice;
+        renderDock();
+        parent.yinduLibraryAudio?.ui?.("toggle");
+      }
+      button.focus({ preventScroll: true });
+    }
   });
 }
 
-function handleDockKeys(event,key) {
-  // Retain native button activation when an IME reports Process.
-  if(event.key.toLowerCase()!==key&&(key==="enter"||key===" ")&&[startButton,dockSettings].includes(event.target)) {
+function handleDockKeys(event, key) {
+  const items = visibleDockItems();
+  const buttons = items.map(([btn]) => btn);
+  if (event.key.toLowerCase() !== key && (key === "enter" || key === " ") && buttons.includes(event.target)) {
     event.preventDefault();
-    if(!event.repeat) event.target.click();
+    if (!event.repeat) event.target.click();
     return;
   }
-  if (key==="arrowup" || key==="arrowdown") {
+  if (key === "arrowup" || key === "arrowdown") {
     event.preventDefault();
-    (key==="arrowup"?startButton:dockSettings).focus({preventScroll:true});
+    const idx = Math.max(0, items.findIndex(([, c]) => c === dockSelection));
+    const nextIdx = key === "arrowup"
+      ? (idx - 1 + items.length) % items.length
+      : (idx + 1) % items.length;
+    items[nextIdx][0].focus({ preventScroll: true });
     return;
   }
-  if ((key==="enter" || key===" ") && !(event.target instanceof HTMLButtonElement)) {
+  if ((key === "enter" || key === " ") && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
-    if (dockSelection==="settings") openDockSettings();
-    else requestOpeningWake();
+    if (dockSelection === "continue" && hasSavedProgress) continueSavedGame();
+    else if (dockSelection === "settings") openDockSettings();
+    else startFreshGame();
   }
 }
 renderDock();
@@ -99231,22 +99303,16 @@ function resumeCheckpoint(id) {
 try {
   if (!("srcdoc" in HTMLIFrameElement.prototype)) throw new Error("This browser does not support iframe srcdoc.");
   startupTimer = setTimeout(() => showLoadFailure(new Error("Scene startup timed out.")),30000);
+  window.yinduHasCheckpoint = () => Boolean(readCheckpoint());
+  window.yinduContinueCheckpoint = () => {
+    const cp = readCheckpoint();
+    if (cp) resumeCheckpoint(cp);
+  };
+  window.yinduClearCheckpoint = () => {
+    revisitSave = null;
+    try { localStorage.removeItem(saveKey); localStorage.removeItem(legacySaveKey); } catch {}
+  };
   show(makeFrame("opening"));
-  const checkpoint = readCheckpoint();
-  if (checkpoint) {
-    document.querySelector("#resume-continue").addEventListener("click", () => {
-      resumeMenu.close();
-      resumeCheckpoint(checkpoint);
-    });
-    document.querySelector("#resume-restart").addEventListener("click", () => {
-      revisitSave=null;
-      try { localStorage.removeItem(saveKey); localStorage.removeItem(legacySaveKey); } catch {}
-      resumeMenu.close();
-      active?.contentWindow.focus();
-    });
-    resumeMenu.addEventListener("close",()=>active?.contentWindow.focus(),{once:true});
-    if (typeof resumeMenu.showModal === "function") resumeMenu.showModal();
-  }
 
 
 } catch (error) {
