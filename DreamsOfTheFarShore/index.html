@@ -23913,7 +23913,7 @@ const YinduRenderChannels = Object.freeze({
       transition:opacity .12s steps(2), transform .12s steps(2);
     }
     .dock-hit:hover,
-    .dock-hit:is(:focus-visible,[data-selected]) {
+    .dock-hit:focus-visible {
       color:#fff4da; background:#462a34f6; outline:none;
       transform:translateX(-4px) scale(1.03);
       box-shadow:
@@ -23923,8 +23923,8 @@ const YinduRenderChannels = Object.freeze({
       filter:drop-shadow(0 4px 0 #120a11e6) drop-shadow(0 0 8px #f5c89255);
     }
     .dock-hit:hover::before, .dock-hit:hover::after,
-    .dock-hit:is(:focus-visible,[data-selected])::before,
-    .dock-hit:is(:focus-visible,[data-selected])::after {
+    .dock-hit:focus-visible::before,
+    .dock-hit:focus-visible::after {
       opacity:1;
       transform:scale(1);
       animation:dock-diamond-pulse 1.4s steps(3) infinite alternate;
@@ -34148,12 +34148,14 @@ for (const [button, choice] of [[dockContinue, "continue"], [startButton, "start
   });
   button.addEventListener("pointerenter", event => {
     if (event.pointerType !== "touch") {
-      if (dockSelection !== choice) {
-        dockSelection = choice;
-        renderDock();
-        parent.yinduLibraryAudio?.ui?.("toggle");
-      }
-      button.focus({ preventScroll: true });
+      dockSelection = choice;
+      renderDock();
+      parent.yinduLibraryAudio?.ui?.("toggle");
+    }
+  });
+  button.addEventListener("pointerleave", event => {
+    if (event.pointerType !== "touch" && document.activeElement === button) {
+      button.blur();
     }
   });
 }
